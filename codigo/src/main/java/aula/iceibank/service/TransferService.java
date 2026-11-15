@@ -15,7 +15,6 @@ import aula.iceibank.repository.BankTransactionRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.UUID;
 
@@ -31,13 +30,13 @@ public class TransferService {
     private final EventLogService eventLogService;
     private final BankProperties properties;
     private final MessagingService messaging;
-    private final TransactionTemplate transactionTemplate;
+    private final AgencyTransactions agencyTransactions;
 
     public TransferService(AccountRepository accountRepository, BankTransactionRepository transactionRepository,
                            AccountService accountService, RemoteDebitService remoteDebitService,
                            AgencyRoutingService routingService, VectorClockService clock,
                            EventLogService eventLogService, BankProperties properties, MessagingService messaging,
-                           TransactionTemplate transactionTemplate) {
+                           AgencyTransactions agencyTransactions) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.accountService = accountService;
@@ -47,7 +46,7 @@ public class TransferService {
         this.eventLogService = eventLogService;
         this.properties = properties;
         this.messaging = messaging;
-        this.transactionTemplate = transactionTemplate;
+        this.agencyTransactions = agencyTransactions;
     }
 
     public TransactionResponse transfer(TransferRequest request) {
@@ -62,7 +61,7 @@ public class TransferService {
     }
 
     public TransactionResponse localTransfer(TransferRequest request) {
-        return transactionTemplate.execute(status -> {
+        return agencyTransactions.execute(() -> {
             Account source = accountService.getLocal(request.sourceAccount());
             Account destination = accountService.getLocal(request.destinationAccount());
             accountService.ensureFunds(source, request.amount());
@@ -112,7 +111,6 @@ public class TransferService {
     public MessageResponse receiveRemoteCredit(RemoteCreditRequest request) {
         throw new BusinessException(HttpStatus.GONE, "Use RabbitMQ for inter-agency credits");
     }
-    @Transactional
     public MessageResponse receiveCreditEvent(aula.iceibank.dto.CreditEvent request) {
         VectorClockService.validate(request.timestampVetorial());
         if (request.transactionId() == null || request.sourceAccount() == null || request.destinationAccount() == null
@@ -124,19 +122,21 @@ public class TransferService {
                 || request.timestampVetorial()[request.sourceAgency()] == 0) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "Invalid inter-agency transfer data");
         }
-        if (transactionRepository.existsById(request.transactionId())) {
-            return new MessageResponse("Credit already processed");
-        }
-        long[] timestamp = clock.receiveEvent(request.timestampVetorial());
-        Account destination = accountService.getLocal(request.destinationAccount());
-        destination.credit(request.amount());
-        accountRepository.save(destination);
-        transactionRepository.save(new BankTransaction(request.transactionId(),
-                TransactionType.REMOTE_TRANSFER_RECEIVED, request.sourceAccount(), request.destinationAccount(),
-                request.amount(), TransactionStatus.COMPLETED, properties.getAgencyId(), timestamp,
-                "Remote credit received from agency " + request.sourceAgency()));
-        eventLogService.register(TransactionType.REMOTE_TRANSFER_RECEIVED.name(), timestamp,
-                "Remote credit from agency " + request.sourceAgency() + " for account " + request.destinationAccount());
-        return new MessageResponse("Remote credit completed");
+        return agencyTransactions.execute(() -> {
+            if (transactionRepository.existsById(request.transactionId())) {
+                return new MessageResponse("Credit already processed");
+            }
+            long[] timestamp = clock.receiveEvent(request.timestampVetorial());
+            Account destination = accountService.getLocal(request.destinationAccount());
+            destination.credit(request.amount());
+            accountRepository.save(destination);
+            transactionRepository.save(new BankTransaction(request.transactionId(),
+                    TransactionType.REMOTE_TRANSFER_RECEIVED, request.sourceAccount(), request.destinationAccount(),
+                    request.amount(), TransactionStatus.COMPLETED, properties.getAgencyId(), timestamp,
+                    "Remote credit received from agency " + request.sourceAgency()));
+            eventLogService.register(TransactionType.REMOTE_TRANSFER_RECEIVED.name(), timestamp,
+                    "Remote credit from agency " + request.sourceAgency() + " for account " + request.destinationAccount());
+            return new MessageResponse("Remote credit completed");
+        });
     }
 }

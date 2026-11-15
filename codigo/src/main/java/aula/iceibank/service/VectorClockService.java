@@ -24,6 +24,23 @@ public class VectorClockService {
         for (int i = 0; i < vector.length; i++) vector[i] = Math.max(vector[i], received[i]);
     }
     public synchronized long[] current() { return vector.clone(); }
+
+    public enum Relation { BEFORE, AFTER, EQUAL, CONCURRENT }
+
+    public static Relation compare(long[] left, long[] right) {
+        validate(left);
+        validate(right);
+        boolean hasSmaller = false;
+        boolean hasLarger = false;
+        for (int i = 0; i < left.length; i++) {
+            hasSmaller |= left[i] < right[i];
+            hasLarger |= left[i] > right[i];
+        }
+        if (hasSmaller && hasLarger) return Relation.CONCURRENT;
+        if (hasSmaller) return Relation.BEFORE;
+        if (hasLarger) return Relation.AFTER;
+        return Relation.EQUAL;
+    }
     public static void validate(long[] value) {
         if (value == null || value.length != 3 || Arrays.stream(value).anyMatch(n -> n < 0))
             throw new IllegalArgumentException("Expected three nonnegative vector components");

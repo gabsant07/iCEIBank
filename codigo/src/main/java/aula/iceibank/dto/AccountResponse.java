@@ -10,10 +10,15 @@ public record AccountResponse(
         String holderName,
         BigDecimal balance,
         Integer agencyId,
-        Instant createdAt
+        Instant createdAt,
+        long[] vetorAtual
 ) {
     public static AccountResponse from(Account account) {
+        return from(account, null);
+    }
+
+    public static AccountResponse from(Account account, long[] vector) {
         return new AccountResponse(account.getAccountNumber(), account.getHolderName(), account.getBalance(),
-                account.getAgencyId(), account.getCreatedAt());
+                account.getAgencyId(), account.getCreatedAt(), vector == null ? null : vector.clone());
     }
 }

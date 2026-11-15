@@ -3,13 +3,18 @@ package aula.iceibank.service;
 import aula.iceibank.config.BankProperties;
 import aula.iceibank.dto.AccountResponse;
 import aula.iceibank.dto.CreateAccountRequest;
+import aula.iceibank.dto.SyncConflictResponse;
+import aula.iceibank.dto.SyncOperationRequest;
 import aula.iceibank.entity.Account;
 import aula.iceibank.entity.BankTransaction;
+import aula.iceibank.entity.OfflineOperation;
 import aula.iceibank.entity.TransactionStatus;
 import aula.iceibank.entity.TransactionType;
 import aula.iceibank.exception.BusinessException;
+import aula.iceibank.exception.SyncConflictException;
 import aula.iceibank.repository.AccountRepository;
 import aula.iceibank.repository.BankTransactionRepository;
+import aula.iceibank.repository.OfflineOperationRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,39 +31,39 @@ public class AccountService {
     private final VectorClockService clock;
     private final EventLogService eventLogService;
     private final BankProperties properties;
+    private final OfflineOperationRepository offlineOperations;
+    private final AgencyTransactions agencyTransactions;
 
     public AccountService(AccountRepository accountRepository, BankTransactionRepository transactionRepository,
                           AgencyRoutingService routingService, VectorClockService clock,
-                          EventLogService eventLogService, BankProperties properties) {
+                          EventLogService eventLogService, BankProperties properties,
+                          OfflineOperationRepository offlineOperations, AgencyTransactions agencyTransactions) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.routingService = routingService;
         this.clock = clock;
         this.eventLogService = eventLogService;
         this.properties = properties;
+        this.offlineOperations = offlineOperations;
+        this.agencyTransactions = agencyTransactions;
     }
 
-    @Transactional
     public AccountResponse create(CreateAccountRequest request) {
         routingService.requireLocal(request.accountNumber());
-        if (accountRepository.existsById(request.accountNumber())) {
-            throw new BusinessException(HttpStatus.CONFLICT, "Account already exists");
-        }
-        Account account = accountRepository.save(new Account(request.accountNumber(), request.holderName(),
-                request.initialBalance(), properties.getAgencyId()));
-        record(TransactionType.ACCOUNT_CREATED, account.getAccountNumber(), null, request.initialBalance(),
-                "Account created");
-        return AccountResponse.from(account);
+        return agencyTransactions.execute(() -> {
+            if (accountRepository.existsById(request.accountNumber())) {
+                throw new BusinessException(HttpStatus.CONFLICT, "Account already exists");
+            }
+            Account account = accountRepository.save(new Account(request.accountNumber(), request.holderName(),
+                    request.initialBalance(), properties.getAgencyId()));
+            record(TransactionType.ACCOUNT_CREATED, account.getAccountNumber(), request.initialBalance(), "Account created");
+            return snapshot(account);
+        });
     }
 
-    @Transactional
     public AccountResponse find(long accountNumber) {
         routingService.requireLocal(accountNumber);
-        Account account = getLocal(accountNumber);
-        long[] timestamp = clock.localEvent();
-        eventLogService.register(TransactionType.BALANCE_CHECKED.name(), timestamp,
-                "Balance checked for account " + accountNumber);
-        return AccountResponse.from(account);
+        return agencyTransactions.execute(() -> snapshot(getLocal(accountNumber)));
     }
 
     @Transactional(readOnly = true)
@@ -68,23 +73,42 @@ public class AccountService {
                 .toList();
     }
 
-    @Transactional
     public AccountResponse deposit(long accountNumber, BigDecimal amount) {
         routingService.requireLocal(accountNumber);
-        Account account = getLocal(accountNumber);
-        account.credit(amount);
-        record(TransactionType.DEPOSIT, accountNumber, null, amount, "Deposit completed");
-        return AccountResponse.from(account);
+        return agencyTransactions.execute(() -> changeBalance(getLocal(accountNumber), amount, false));
     }
 
-    @Transactional
     public AccountResponse withdraw(long accountNumber, BigDecimal amount) {
         routingService.requireLocal(accountNumber);
-        Account account = getLocal(accountNumber);
-        ensureFunds(account, amount);
-        account.debit(amount);
-        record(TransactionType.WITHDRAWAL, accountNumber, null, amount, "Withdrawal completed");
-        return AccountResponse.from(account);
+        return agencyTransactions.execute(() -> changeBalance(getLocal(accountNumber), amount, true));
+    }
+
+    public AccountResponse synchronize(long accountNumber, String username, SyncOperationRequest request) {
+        routingService.requireLocal(accountNumber);
+        try {
+            VectorClockService.validate(request.vetorConhecido());
+        } catch (IllegalArgumentException exception) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, exception.getMessage());
+        }
+        return agencyTransactions.execute(() -> {
+            Account account = getLocal(accountNumber);
+            var previous = offlineOperations.findById(request.operacaoId());
+            if (previous.isPresent()) {
+                if (!previous.get().matches(username, accountNumber, request)) {
+                    throw new BusinessException(HttpStatus.CONFLICT, "Operation ID already used for a different operation");
+                }
+                return snapshot(account);
+            }
+            long[] current = clock.current();
+            if (VectorClockService.compare(request.vetorConhecido(), current) != VectorClockService.Relation.EQUAL) {
+                throw new SyncConflictException(new SyncConflictResponse(
+                        "Agency state has changed since the operation was recorded",
+                        request.vetorConhecido(), current, AccountResponse.from(account, current)));
+            }
+            AccountResponse result = changeBalance(account, request.valor(), request.tipo() == SyncOperationRequest.Type.SAQUE);
+            offlineOperations.save(new OfflineOperation(username, accountNumber, request));
+            return result;
+        });
     }
 
     @Transactional(readOnly = true)
@@ -105,9 +129,25 @@ public class AccountService {
         }
     }
 
-    private void record(TransactionType type, Long source, Long destination, BigDecimal amount, String message) {
+    private AccountResponse snapshot(Account account) {
+        return AccountResponse.from(account, clock.current());
+    }
+
+    private AccountResponse changeBalance(Account account, BigDecimal amount, boolean withdrawal) {
+        if (withdrawal) {
+            ensureFunds(account, amount);
+            account.debit(amount);
+            record(TransactionType.WITHDRAWAL, account.getAccountNumber(), amount, "Withdrawal completed");
+        } else {
+            account.credit(amount);
+            record(TransactionType.DEPOSIT, account.getAccountNumber(), amount, "Deposit completed");
+        }
+        return snapshot(account);
+    }
+
+    private void record(TransactionType type, Long source, BigDecimal amount, String message) {
         long[] timestamp = clock.localEvent();
-        transactionRepository.save(new BankTransaction(type, source, destination, amount, TransactionStatus.COMPLETED,
+        transactionRepository.save(new BankTransaction(type, source, null, amount, TransactionStatus.COMPLETED,
                 properties.getAgencyId(), timestamp, message));
         eventLogService.register(type.name(), timestamp, message + ", account=" + source);
     }
