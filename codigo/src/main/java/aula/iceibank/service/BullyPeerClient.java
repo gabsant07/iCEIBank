@@ -34,4 +34,14 @@ public class BullyPeerClient {
             return false;
         }
     }
+
+    public BullyService.Status status(int peer) {
+        try {
+            var status = client.get().uri(properties.agencyUrl(peer) + "/bully/lider")
+                    .retrieve().body(BullyService.Status.class);
+            return status != null && status.idAgencia() == peer ? status : null;
+        } catch (RestClientException error) {
+            return null;
+        }
+    }
 }

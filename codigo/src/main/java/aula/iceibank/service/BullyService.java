@@ -23,6 +23,7 @@ public class BullyService {
     private final EventLogService logs;
     private final boolean enabled;
     private final long coordinatorWaitMs;
+    private final long heartbeatMs;
     private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread thread = new Thread(r, "bully-election");
         thread.setDaemon(true);
@@ -32,10 +33,12 @@ public class BullyService {
     private volatile Integer leader;
     // Accessed only by the worker.
     private long round;
+    private boolean waitingForCoordinator;
 
     public BullyService(BankProperties properties, BullyPeerClient client, VectorClockService clock,
                         EventLogService logs, @Value("${bank.bully.enabled:true}") boolean enabled,
-                        @Value("${bank.bully.coordinator-wait-ms:4000}") long coordinatorWaitMs) {
+                        @Value("${bank.bully.coordinator-wait-ms:4000}") long coordinatorWaitMs,
+                        @Value("${bank.bully.heartbeat-ms:3000}") long heartbeatMs) {
         id = properties.getAgencyId();
         peers = properties.getAgencies().keySet().stream().filter(peer -> peer != id).sorted().toList();
         this.client = client;
@@ -43,12 +46,17 @@ public class BullyService {
         this.logs = logs;
         this.enabled = enabled;
         this.coordinatorWaitMs = coordinatorWaitMs;
-        if (coordinatorWaitMs <= 0) throw new IllegalArgumentException("Bully coordinator wait must be positive");
+        this.heartbeatMs = heartbeatMs;
+        if (coordinatorWaitMs <= 0 || heartbeatMs <= 0) {
+            throw new IllegalArgumentException("Bully coordinator wait and heartbeat must be positive");
+        }
     }
 
     @EventListener(ApplicationReadyEvent.class)
     public void start() {
-        if (enabled) requestElection();
+        if (!enabled) return;
+        requestElection();
+        worker.scheduleWithFixedDelay(this::heartbeatSafely, heartbeatMs, heartbeatMs, TimeUnit.MILLISECONDS);
     }
 
     @PreDestroy
@@ -77,6 +85,7 @@ public class BullyService {
                 return;
             }
             leader = coordinator;
+            waitingForCoordinator = false;
             round++;
         });
     }
@@ -91,7 +100,6 @@ public class BullyService {
 
     private void elect() {
         Integer previous = leader;
-        leader = null;
         long attempt = ++round;
         logs.register("ELEICAO_INICIADA", clock.localEvent(), "idAgencia=" + id);
         boolean higherAnswered = false;
@@ -99,17 +107,61 @@ public class BullyService {
             if (peer > id) higherAnswered |= send(peer, "eleicao", "origemId");
         }
         if (higherAnswered) {
+            leader = null;
+            waitingForCoordinator = true;
             worker.schedule(() -> {
-                if (round == attempt && leader == null) requestElection();
+                if (round == attempt && leader == null) {
+                    waitingForCoordinator = false;
+                    requestElection();
+                }
             }, coordinatorWaitMs, TimeUnit.MILLISECONDS);
             return;
         }
+        waitingForCoordinator = false;
         if (!Integer.valueOf(id).equals(previous)) {
             logs.register("TORNOU_LIDER", clock.localEvent(), "idAgencia=" + id);
         }
         leader = id;
         for (int peer : peers) {
             if (peer < id) send(peer, "coordenador", "liderId");
+        }
+    }
+
+    private void heartbeatSafely() {
+        try {
+            heartbeat();
+        } catch (RuntimeException exception) {
+            // An unexpected local error must not cancel the recurring task.
+            org.slf4j.LoggerFactory.getLogger(BullyService.class).warn("Bully heartbeat failed", exception);
+        }
+    }
+
+    private void heartbeat() {
+        Integer known = leader;
+        if (known == null) {
+            if (!waitingForCoordinator) requestElection();
+            return;
+        }
+        if (known != id) {
+            Status reply = client.status(known);
+            if (reply == null) {
+                leader = null;
+                logs.register("LIDER_NAO_RESPONDEU", clock.localEvent(), "liderId=" + known);
+                requestElection();
+                return;
+            }
+            // A null reply leader means the queried peer is still electing.
+            if (reply.liderAtual() != null && !known.equals(reply.liderAtual())) {
+                requestElection();
+                return;
+            }
+        }
+        // Reconcile after a partition even when the lower-ID leader never restarted.
+        for (int peer : peers) {
+            if (peer > known && client.status(peer) != null) {
+                requestElection();
+                return;
+            }
         }
     }
 
