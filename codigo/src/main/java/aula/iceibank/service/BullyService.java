@@ -13,6 +13,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
 
 @Service
 public class BullyService {
@@ -23,6 +24,7 @@ public class BullyService {
     private final BullyPeerClient client;
     private final VectorClockService clock;
     private final EventLogService logs;
+    private final AgencyTransactions transactions;
     private final boolean enabled;
     private final long coordinatorWaitMs;
     private final long heartbeatMs;
@@ -39,7 +41,8 @@ public class BullyService {
     private boolean waitingForCoordinator;
 
     public BullyService(BankProperties properties, BullyPeerClient client, VectorClockService clock,
-                        EventLogService logs, @Value("${bank.bully.enabled:true}") boolean enabled,
+                        EventLogService logs, AgencyTransactions transactions,
+                        @Value("${bank.bully.enabled:true}") boolean enabled,
                         @Value("${bank.bully.coordinator-wait-ms:4000}") long coordinatorWaitMs,
                         @Value("${bank.bully.heartbeat-ms:3000}") long heartbeatMs) {
         id = properties.getAgencyId();
@@ -47,6 +50,7 @@ public class BullyService {
         this.client = client;
         this.clock = clock;
         this.logs = logs;
+        this.transactions = transactions;
         this.enabled = enabled;
         this.coordinatorWaitMs = coordinatorWaitMs;
         this.heartbeatMs = heartbeatMs;
@@ -77,7 +81,7 @@ public class BullyService {
         if (!enabled) return;
         requireReady();
         worker.execute(() -> {
-            logs.register("ELEICAO_RECEBIDA", clock.receiveEvent(vector), "origemId=" + origin);
+            record("ELEICAO_RECEBIDA", () -> clock.receiveEvent(vector), "origemId=" + origin);
             requestElection();
         });
     }
@@ -86,7 +90,7 @@ public class BullyService {
         if (!enabled) return;
         requireReady();
         worker.execute(() -> {
-            logs.register("LIDER_ANUNCIADO", clock.receiveEvent(vector), "liderId=" + coordinator);
+            record("LIDER_ANUNCIADO", () -> clock.receiveEvent(vector), "liderId=" + coordinator);
             if (coordinator < id || (leader != null && leader > coordinator)) {
                 requestElection();
                 return;
@@ -112,7 +116,7 @@ public class BullyService {
     private void elect() {
         Integer previous = leader;
         long attempt = ++round;
-        logs.register("ELEICAO_INICIADA", clock.localEvent(), "idAgencia=" + id);
+        record("ELEICAO_INICIADA", clock::localEvent, "idAgencia=" + id);
         boolean higherAnswered = false;
         for (int peer : peers) {
             if (peer > id) higherAnswered |= send(peer, "eleicao", "origemId");
@@ -130,7 +134,7 @@ public class BullyService {
         }
         waitingForCoordinator = false;
         if (!Integer.valueOf(id).equals(previous)) {
-            logs.register("TORNOU_LIDER", clock.localEvent(), "idAgencia=" + id);
+            record("TORNOU_LIDER", clock::localEvent, "idAgencia=" + id);
         }
         leader = id;
         for (int peer : peers) {
@@ -157,7 +161,7 @@ public class BullyService {
             Status reply = client.status(known);
             if (reply == null) {
                 leader = null;
-                logs.register("LIDER_NAO_RESPONDEU", clock.localEvent(), "liderId=" + known);
+                record("LIDER_NAO_RESPONDEU", clock::localEvent, "liderId=" + known);
                 requestElection();
                 return;
             }
@@ -177,8 +181,15 @@ public class BullyService {
     }
 
     private boolean send(int peer, String action, String idField) {
-        long[] vector = clock.sendEvent();
-        logs.register("BULLY_ENVIO", vector, "acao=" + action + ", destinoId=" + peer);
+        long[] vector = record("BULLY_ENVIO", clock::sendEvent, "acao=" + action + ", destinoId=" + peer);
         return client.send(peer, action, idField, vector);
+    }
+
+    private long[] record(String type, Supplier<long[]> tick, String details) {
+        return transactions.execute(() -> {
+            long[] vector = tick.get();
+            logs.register(type, vector, details);
+            return vector;
+        });
     }
 }
