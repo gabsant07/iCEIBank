@@ -3,6 +3,7 @@ package aula.iceibank.config;
 import aula.iceibank.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -26,6 +27,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(authenticationEntryPoint))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/bully/lider").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/bully/eleicao", "/bully/coordenador").permitAll()
                         .requestMatchers("/api/auth/**", "/api/transfers/internal/**", "/h2-console/**",
                                 "/", "/index.html", "/app.js", "/styles.css", "/favicon.ico", "/error")
                         .permitAll()
