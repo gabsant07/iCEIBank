@@ -8,7 +8,7 @@ import aula.iceibank.repository.AgencyRepository;
 import aula.iceibank.repository.AppUserRepository;
 import aula.iceibank.repository.EventLogRepository;
 import aula.iceibank.service.VectorClockService;
-import org.springframework.boot.CommandLineRunner;
+import jakarta.annotation.PostConstruct;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Component
-public class DataInitializer implements CommandLineRunner {
+public class DataInitializer {
 
     private final AgencyRepository agencyRepository;
     private final AccountRepository accountRepository;
@@ -39,8 +39,9 @@ public class DataInitializer implements CommandLineRunner {
         this.clock = clock;
     }
 
-    @Override
-    public void run(String... args) {
+    // Bootstrap before the embedded server and Rabbit listener containers start.
+    @PostConstruct
+    public void initialize() {
         for (int id = 0; id < 3; id++) {
             if (agencyRepository.findById(id).isEmpty()) {
                 agencyRepository.save(new Agency(id, "Agency " + id, properties.agencyUrl(id)));
