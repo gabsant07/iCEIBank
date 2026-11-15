@@ -1,5 +1,11 @@
 package aula.iceibank.controller;
 
+import aula.iceibank.config.BankProperties;
+import aula.iceibank.repository.AccountRepository;
+import aula.iceibank.repository.EventLogRepository;
+import aula.iceibank.service.AgencyTransactions;
+import aula.iceibank.service.EventLogService;
+import aula.iceibank.service.VectorClockService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -10,12 +16,17 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -26,6 +37,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AccountSynchronizationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
+    @Autowired AgencyTransactions transactions;
+    @Autowired AccountRepository accounts;
+    @Autowired EventLogRepository eventRepository;
+    @Autowired EventLogService logs;
+    @Autowired BankProperties properties;
+    @Autowired VectorClockService clock;
 
     @Test
     void reportsCurrentStateOnConflictAndOnlyAppliesAfterReview() throws Exception {
@@ -81,6 +98,26 @@ class AccountSynchronizationTest {
         send(null, 3, id, "DEPOSITO", 1, vector).andExpect(status().isUnauthorized());
         send(token, 3, id, "DEPOSITO", 1, vector).andExpect(status().isBadRequest());
         send(token, 3, id, "TRANSFERENCIA", 1, vector).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rollbackDoesNotExposeAnUncommittedBalanceVectorOrLogEntry() throws Exception {
+        String token = login();
+        JsonNode original = snapshot(token, 3);
+        String eventType = "ROLLBACK_" + UUID.randomUUID();
+        assertThrows(IllegalStateException.class, () -> transactions.execute(() -> {
+            var account = accounts.findById(3L).orElseThrow();
+            account.credit(BigDecimal.ONE);
+            logs.register(eventType, clock.localEvent(), "Should never leave the transaction");
+            accounts.flush();
+            throw new IllegalStateException("Forced rollback after flush");
+        }));
+        assertEquals(original, snapshot(token, 3));
+        assertFalse(eventRepository.findAll().stream().anyMatch(event -> eventType.equals(event.getType())));
+        Path path = Path.of(properties.getEventDirectory(), "eventos-agencia-" + properties.getAgencyId() + ".jsonl");
+        assertFalse(Files.exists(path) && Files.readString(path).contains(eventType));
+        send(token, 3, UUID.randomUUID(), "DEPOSITO", 1, original.get("vetorAtual"))
+                .andExpect(status().isOk());
     }
 
     private ResultActions send(String token, long account, UUID id, String type, int value, JsonNode vector)

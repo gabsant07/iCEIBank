@@ -25,6 +25,11 @@ public class VectorClockService {
     }
     public synchronized long[] current() { return vector.clone(); }
 
+    // Used only for an uncommitted update while the transaction coordinator holds this monitor.
+    synchronized void restoreUncommitted(long[] previous) {
+        System.arraycopy(previous, 0, vector, 0, vector.length);
+    }
+
     public enum Relation { BEFORE, AFTER, EQUAL, CONCURRENT }
 
     public static Relation compare(long[] left, long[] right) {

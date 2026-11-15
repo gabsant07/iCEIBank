@@ -6,7 +6,11 @@ import aula.iceibank.entity.Account;
 import aula.iceibank.entity.TransactionStatus;
 import aula.iceibank.repository.AccountRepository;
 import aula.iceibank.repository.BankTransactionRepository;
+import aula.iceibank.repository.EventLogRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.AmqpRejectAndDontRequeueException;
+import org.springframework.amqp.core.Message;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -21,6 +25,9 @@ class MessagingTransferTest {
     @Autowired TransferService transfers;
     @Autowired AccountRepository accounts;
     @Autowired BankTransactionRepository transactions;
+    @Autowired EventLogRepository events;
+    @Autowired CreditConsumer consumer;
+    @Autowired ObjectMapper mapper;
     @MockitoBean MessagingService messaging;
 
     @Test void publishesWithoutCallingDestinationAndKeepsDebit() {
@@ -45,6 +52,14 @@ class MessagingTransferTest {
         CreditEvent credit = new CreditEvent(UUID.randomUUID(),310L,309L,new BigDecimal("20.00"),1,new long[]{0,6,0});
         assertThrows(aula.iceibank.exception.BusinessException.class,()->transfers.receiveCreditEvent(credit));
         assertFalse(transactions.existsById(credit.transactionId()));
+    }
+    @Test void rejectedCreditPreservesCausalityWithoutBookingTheTransfer() throws Exception {
+        CreditEvent credit = new CreditEvent(UUID.randomUUID(),310L,309L,new BigDecimal("20.00"),1,new long[]{0,60,0});
+        Message message = new Message(mapper.writeValueAsBytes(credit));
+        assertThrows(AmqpRejectAndDontRequeueException.class, () -> consumer.receive(message));
+        assertFalse(transactions.existsById(credit.transactionId()));
+        assertTrue(events.findAll().stream().anyMatch(event -> event.getType().equals("CREDIT_REJECTED")
+                && event.getTimestampVetorial()[1] >= 60));
     }
     @Test void brokerFailureIsRecordedAsUncertainWithoutClaimingCredit() {
         accounts.save(new Account(312L,"Sender",new BigDecimal("100.00"),0));
