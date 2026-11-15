@@ -1,10 +1,12 @@
 package aula.iceibank.service;
 
 import aula.iceibank.config.BankProperties;
+import aula.iceibank.exception.BusinessException;
 import jakarta.annotation.PreDestroy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.concurrent.Executors;
@@ -31,6 +33,7 @@ public class BullyService {
     });
     private final AtomicBoolean electionQueued = new AtomicBoolean();
     private volatile Integer leader;
+    private volatile boolean ready;
     // Accessed only by the worker.
     private long round;
     private boolean waitingForCoordinator;
@@ -55,12 +58,14 @@ public class BullyService {
     @EventListener(ApplicationReadyEvent.class)
     public void start() {
         if (!enabled) return;
+        ready = true;
         requestElection();
         worker.scheduleWithFixedDelay(this::heartbeatSafely, heartbeatMs, heartbeatMs, TimeUnit.MILLISECONDS);
     }
 
     @PreDestroy
     public void stop() {
+        ready = false;
         worker.shutdownNow();
     }
 
@@ -70,6 +75,7 @@ public class BullyService {
 
     public void receiveElection(int origin, long[] vector) {
         if (!enabled) return;
+        requireReady();
         worker.execute(() -> {
             logs.register("ELEICAO_RECEBIDA", clock.receiveEvent(vector), "origemId=" + origin);
             requestElection();
@@ -78,6 +84,7 @@ public class BullyService {
 
     public void receiveCoordinator(int coordinator, long[] vector) {
         if (!enabled) return;
+        requireReady();
         worker.execute(() -> {
             logs.register("LIDER_ANUNCIADO", clock.receiveEvent(vector), "liderId=" + coordinator);
             if (coordinator < id || (leader != null && leader > coordinator)) {
@@ -88,6 +95,10 @@ public class BullyService {
             waitingForCoordinator = false;
             round++;
         });
+    }
+
+    private void requireReady() {
+        if (!ready) throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE, "Agency is starting or stopping");
     }
 
     private void requestElection() {

@@ -25,8 +25,10 @@ for (let agency = 0; agency < 3; agency++) {
   }
 }
 
+// Java Instant emits an optional fraction with up to nine digits.
+const nanos = instant => (instant.match(/\.(\d+)Z$/)?.[1] || '').padEnd(9, '0');
 events.sort((a, b) => Date.parse(a.wallClock) - Date.parse(b.wallClock)
-  || a.wallClock.localeCompare(b.wallClock) || a.agencyId - b.agencyId);
+  || nanos(a.wallClock).localeCompare(nanos(b.wallClock)) || a.agencyId - b.agencyId);
 
 console.log('=== Eventos Bully (hora de parede; declarações não garantem consenso) ===');
 for (const event of events) {
