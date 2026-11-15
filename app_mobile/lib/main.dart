@@ -2,12 +2,24 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'bank_api.dart';
+import 'offline_banking.dart';
+import 'offline_store.dart';
+import 'session_store.dart';
 
-void main() => runApp(BankApp(api: BankApi.configured()));
+void main() => runApp(
+  BankApp(api: BankApi.configured(), sessionStore: const SessionStore()),
+);
 
 class BankApp extends StatefulWidget {
-  const BankApp({super.key, required this.api});
+  const BankApp({
+    super.key,
+    required this.api,
+    this.sessionStore,
+    this.openStore = OfflineStore.open,
+  });
   final BankApi api;
+  final SessionStore? sessionStore;
+  final Future<OfflineStore> Function() openStore;
 
   @override
   State<BankApp> createState() => _BankAppState();
@@ -15,6 +27,42 @@ class BankApp extends StatefulWidget {
 
 class _BankAppState extends State<BankApp> {
   Session? session;
+  Future<OfflineStore>? _store;
+  bool _restoring = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.sessionStore != null) {
+      _restoring = true;
+      unawaited(_restore());
+    }
+  }
+
+  Future<void> _restore() async {
+    Session? restored;
+    try {
+      restored = await widget.sessionStore!.load(widget.api);
+    } on Exception {
+      // A new online login is required when Android cannot restore the token.
+    }
+    if (mounted) {
+      setState(() {
+        session = restored;
+        _restoring = false;
+      });
+    }
+  }
+
+  Future<void> _login(Session value) async {
+    await widget.sessionStore?.save(widget.api, value);
+    if (mounted) setState(() => session = value);
+  }
+
+  Future<void> _logout() async {
+    await widget.sessionStore?.clear(widget.api);
+    if (mounted) setState(() => session = null);
+  }
 
   @override
   void dispose() {
@@ -28,15 +76,35 @@ class _BankAppState extends State<BankApp> {
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff065e50)),
     ),
-    home: session == null
-        ? LoginPage(
-            api: widget.api,
-            onLogin: (value) => setState(() => session = value),
-          )
-        : BankPage(
-            api: widget.api,
-            session: session!,
-            onLogout: () => setState(() => session = null),
+    home: _restoring
+        ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+        : session == null
+        ? LoginPage(api: widget.api, onLogin: _login)
+        : FutureBuilder<OfflineStore>(
+            future: _store ??= widget.openStore(),
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return const Scaffold(
+                  body: Center(
+                    child: Text(
+                      'Não foi possível abrir o armazenamento local.',
+                    ),
+                  ),
+                );
+              }
+              if (!snapshot.hasData) {
+                return const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                );
+              }
+              return BankPage(
+                key: ValueKey(session),
+                api: widget.api,
+                session: session!,
+                store: snapshot.requireData,
+                onLogout: _logout,
+              );
+            },
           ),
   );
 }
@@ -44,7 +112,7 @@ class _BankAppState extends State<BankApp> {
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.api, required this.onLogin});
   final BankApi api;
-  final ValueChanged<Session> onLogin;
+  final Future<void> Function(Session) onLogin;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -72,9 +140,15 @@ class _LoginPageState extends State<LoginPage> {
         _username.text.trim(),
         _password.text,
       );
-      if (mounted) widget.onLogin(session);
+      if (mounted) await widget.onLogin(session);
     } on BankFailure catch (error) {
       if (mounted) setState(() => _error = error.message);
+    } on Exception {
+      if (mounted) {
+        setState(
+          () => _error = 'Não foi possível salvar a sessão no aparelho.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -139,12 +213,14 @@ class BankPage extends StatefulWidget {
     super.key,
     required this.api,
     required this.session,
+    required this.store,
     required this.onLogout,
     this.pollInterval = const Duration(seconds: 3),
   });
   final BankApi api;
   final Session session;
-  final VoidCallback onLogout;
+  final OfflineStore store;
+  final Future<void> Function() onLogout;
   final Duration pollInterval;
 
   @override
@@ -156,21 +232,61 @@ class _BankPageState extends State<BankPage> {
   final _amount = TextEditingController();
   final _destination = TextEditingController();
   late final Timer _poll;
+  late final OfflineBanking _banking;
   bool _checkingLeader = false;
   String _leader = 'Consultando…';
   String? _notice;
   bool _error = false;
   bool _busy = false;
-  Json? _balance;
 
   @override
   void initState() {
     super.initState();
+    _banking = OfflineBanking(widget.api, widget.session, widget.store);
+    _banking.addListener(_onBanking);
+    unawaited(_startBanking());
     unawaited(_updateLeader());
     _poll = Timer.periodic(
       widget.pollInterval,
       (_) => unawaited(_updateLeader()),
     );
+  }
+
+  Future<void> _startBanking() async {
+    try {
+      await _banking.start();
+      if (mounted && _account.text.isEmpty) {
+        final data = _banking.current;
+        if (data != null) _account.text = data.number.toString();
+      }
+    } on Exception {
+      if (mounted) {
+        setState(() {
+          _notice = 'Não foi possível carregar as operações salvas.';
+          _error = true;
+        });
+      }
+    }
+  }
+
+  void _onBanking() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _signOut() async {
+    setState(() => _busy = true);
+    try {
+      await widget.onLogout();
+    } on Exception {
+      if (mounted) {
+        setState(() {
+          _notice = 'Não foi possível remover a sessão local.';
+          _error = true;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _updateLeader() async {
@@ -215,28 +331,40 @@ class _BankPageState extends State<BankPage> {
         );
         if (mounted) {
           setState(() {
-            _balance = null;
             _notice = result['status'] == 'PUBLISHED'
                 ? 'Transferência publicada. O crédito será processado pela agência de destino.'
                 : 'Transferência concluída.';
           });
         }
+        try {
+          await _banking.lookup(number);
+        } on BankFailure {
+          // A failed balance refresh must not mask a successful transfer.
+        }
+      } else if (action == 'balance') {
+        await _banking.lookup(number);
       } else {
-        final account = action == 'balance'
-            ? await widget.api.balance(widget.session, number)
-            : await widget.api.movement(
-                widget.session,
-                number,
-                parseCents(_amount.text),
-                action == 'withdraw',
-              );
-        if (mounted) setState(() => _balance = account);
+        await _banking.enqueue(
+          number,
+          parseCents(_amount.text),
+          action == 'withdraw',
+        );
+        if (mounted) {
+          _amount.clear();
+          setState(
+            () => _notice =
+                'Operação registrada no aparelho. Acompanhe o status abaixo.',
+          );
+        }
       }
     } on BankFailure catch (error) {
       if (mounted) {
         setState(() {
           _error = true;
-          _notice = error.message;
+          _notice =
+              action == 'transfer' && (error.status == 0 || error.status >= 500)
+              ? 'Resultado da transferência não confirmado. Consulte saldo e histórico antes de tentar novamente.'
+              : error.message;
         });
       }
     } on FormatException catch (error) {
@@ -254,6 +382,8 @@ class _BankPageState extends State<BankPage> {
   @override
   void dispose() {
     _poll.cancel();
+    _banking.removeListener(_onBanking);
+    _banking.dispose();
     _account.dispose();
     _amount.dispose();
     _destination.dispose();
@@ -266,7 +396,7 @@ class _BankPageState extends State<BankPage> {
       title: Text('iCEIBank • Agência ${widget.session.agency}'),
       actions: [
         IconButton(
-          onPressed: _busy ? null : widget.onLogout,
+          onPressed: _busy ? null : _signOut,
           tooltip: 'Sair',
           icon: const Icon(Icons.logout),
         ),
@@ -293,14 +423,32 @@ class _BankPageState extends State<BankPage> {
             onPressed: _busy ? null : () => _action('balance'),
             child: const Text('Consultar saldo'),
           ),
-          if (_balance case final data?)
+          if (_banking.needsLogin)
+            const Text(
+              'Sincronização pausada: entre novamente para retomar as operações salvas.',
+            ),
+          if (_banking.offline)
+            const Text(
+              'Agência indisponível. Dados e operações locais continuam acessíveis.',
+            ),
+          if (_banking.localError case final message?) Text(message),
+          if (_banking.current case final data?)
             Card(
               child: ListTile(
-                title: Text(
-                  'Conta ${data['accountNumber']} • ${data['holderName']}',
-                ),
-                subtitle: Text(
-                  'Saldo confirmado: ${money(((data['balance'] as num) * 100).round())}',
+                title: Text('Conta ${data.number} • ${data.name}'),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Último saldo confirmado: ${money(data.cents)}'),
+                    if (_banking.operations.any(
+                      (o) =>
+                          o.account == data.number &&
+                          o.state == OperationState.pending,
+                    ))
+                      Text(
+                        'Saldo provisório: ${money(_banking.provisionalCents)}',
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -342,8 +490,87 @@ class _BankPageState extends State<BankPage> {
                 ),
               ),
             ),
+          const SizedBox(height: 12),
+          Text(
+            'Operações no aplicativo',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          for (final operation in _banking.operations.reversed)
+            _operationCard(operation),
         ],
       ),
     ),
   );
+
+  Widget _operationCard(Operation operation) {
+    final status = switch (operation.state) {
+      OperationState.pending => 'Pendente',
+      OperationState.synchronized => 'Sincronizada',
+      OperationState.conflict => 'Em conflito',
+      OperationState.rejected => 'Rejeitada',
+    };
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${operation.withdrawal ? "Saque" : "Depósito"} • ${money(operation.cents)} • Conta ${operation.account}',
+            ),
+            Text(status, style: const TextStyle(fontWeight: FontWeight.bold)),
+            if (operation.message case final message?) Text(message),
+            if (operation.state == OperationState.conflict)
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: () => _review(operation),
+                    child: const Text('Revisar conflito'),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _review(Operation operation) async {
+    final snapshot = await widget.store.account(
+      _banking.scope,
+      operation.account,
+    );
+    if (!mounted) return;
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Revisar conflito'),
+        content: Text(
+          'A operação não foi aplicada. Saldo confirmado no servidor: ${snapshot == null ? "indisponível" : money(snapshot.cents)}. Você pode reenviar a operação com os dados atualizados ou descartá-la.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'discard'),
+            child: const Text('Descartar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Fechar'),
+          ),
+          FilledButton(
+            onPressed: snapshot == null
+                ? null
+                : () => Navigator.pop(context, 'retry'),
+            child: const Text('Reenviar'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'retry' && snapshot != null) {
+      await _banking.retry(operation, snapshot.vector);
+    }
+    if (choice == 'discard') await _banking.discard(operation);
+  }
 }

@@ -80,19 +80,25 @@ class BankApi {
     );
   }
 
-  Future<Json> movement(
+  Future<Json> sync(
     Session session,
     int account,
     int cents,
     bool withdrawal,
+    String operationId,
+    List<int> vector,
   ) {
     requireOwner(session, account);
-    final kind = withdrawal ? 'withdrawals' : 'deposits';
     return _request(
       session.agency,
-      '/api/accounts/$account/$kind',
+      '/api/accounts/$account/sincronizar',
       token: session.token,
-      body: {'amount': cents / 100},
+      body: {
+        'operacaoId': operationId,
+        'tipo': withdrawal ? 'SAQUE' : 'DEPOSITO',
+        'valor': cents / 100,
+        'vetorConhecido': vector,
+      },
     );
   }
 

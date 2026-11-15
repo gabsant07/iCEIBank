@@ -4,6 +4,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:iceibank_mobile/bank_api.dart';
 import 'package:iceibank_mobile/main.dart';
+import 'package:iceibank_mobile/offline_store.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   testWidgets('faz login e atualiza a líder periodicamente', (tester) async {
@@ -21,7 +23,13 @@ void main() {
         (index) => Uri.parse('http://localhost:${8080 + index}'),
       ),
     );
-    await tester.pumpWidget(BankApp(api: api));
+    final store = await tester.runAsync(
+      () => OfflineStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        filename: inMemoryDatabasePath,
+      ),
+    );
+    await tester.pumpWidget(BankApp(api: api, openStore: () async => store!));
     await tester.enterText(find.byType(TextField).at(0), 'admin');
     await tester.enterText(find.byType(TextField).at(1), 'senha');
     await tester.tap(find.text('Entrar'));
@@ -32,5 +40,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Agência 1'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() => store!.database.close());
   });
 }
