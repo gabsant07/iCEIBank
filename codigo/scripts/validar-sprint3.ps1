@@ -125,7 +125,9 @@ function Get-LogTicks($Timestamp) {
     return [DateTimeOffset]::Parse($timestamp100ns, [Globalization.CultureInfo]::InvariantCulture).UtcTicks
 }
 
-Start-Transcript -Path "$run/validacao.txt" | Out-Null
+# The full PowerShell host command can contain the broker URI when invoked in
+# automation. The minimal header omits the host command and environment details.
+Start-Transcript -Path "$run/validacao.txt" -UseMinimalHeader | Out-Null
 try {
     Write-Host "Artefatos de QA: $run"
     Write-Host '=== ELEICAO INICIAL ==='
