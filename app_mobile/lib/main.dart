@@ -235,6 +235,7 @@ class _BankPageState extends State<BankPage> {
   late final OfflineBanking _banking;
   bool _checkingLeader = false;
   String _leader = 'Consultando…';
+  List<LeaderObservation> _leadership = const [];
   String? _notice;
   bool _error = false;
   bool _busy = false;
@@ -292,8 +293,10 @@ class _BankPageState extends State<BankPage> {
   Future<void> _updateLeader() async {
     if (_checkingLeader) return;
     _checkingLeader = true;
+    int? observed;
     try {
       final id = await widget.api.leader(widget.session.agency);
+      observed = id;
       if (mounted) {
         setState(
           () => _leader = id == null ? 'Eleição em andamento' : 'Agência $id',
@@ -302,6 +305,17 @@ class _BankPageState extends State<BankPage> {
     } on BankFailure {
       if (mounted) setState(() => _leader = 'Indisponível');
     } finally {
+      try {
+        if (mounted) {
+          final history = await widget.store.leadership(
+            _banking.scope,
+            leader: observed,
+          );
+          if (mounted) setState(() => _leadership = history);
+        }
+      } on Exception {
+        // The live leader remains available if local history cannot be read.
+      }
       _checkingLeader = false;
     }
   }
@@ -412,6 +426,19 @@ class _BankPageState extends State<BankPage> {
               title: const Text('Agência líder'),
               subtitle: Text(_leader),
             ),
+          ),
+          ExpansionTile(
+            title: const Text('Histórico de líderes'),
+            subtitle: const Text('Trocas observadas neste app'),
+            children: [
+              if (_leadership.isEmpty)
+                const ListTile(title: Text('Nenhuma liderança observada.')),
+              for (final entry in _leadership)
+                ListTile(
+                  title: Text('Líder: agência ${entry.agency}'),
+                  subtitle: Text(entry.observedAt.toString().split('.').first),
+                ),
+            ],
           ),
           TextField(
             controller: _account,

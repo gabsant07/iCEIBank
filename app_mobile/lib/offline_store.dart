@@ -64,6 +64,8 @@ String storageScope(BankApi api, Session session) => jsonEncode([
   session.username,
 ]);
 
+typedef LeaderObservation = ({int agency, DateTime observedAt});
+
 class OfflineStore {
   const OfflineStore(this.database);
   final Database database;
@@ -76,7 +78,10 @@ class OfflineStore {
     final db = await dbFactory.openDatabase(
       filename ?? path.join(await dbFactory.getDatabasesPath(), 'iceibank.db'),
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
+        onUpgrade: (db, oldVersion, _) async {
+          if (oldVersion < 2) await _createLeadershipTable(db);
+        },
         onCreate: (db, _) async {
           await db.execute(
             '''CREATE TABLE accounts (
@@ -88,11 +93,57 @@ class OfflineStore {
           account INTEGER NOT NULL, cents INTEGER NOT NULL, withdrawal INTEGER NOT NULL,
           vector TEXT NOT NULL, status TEXT NOT NULL, message TEXT)''');
           await db.execute('CREATE INDEX ops_scope ON operations(scope, seq)');
+          await _createLeadershipTable(db);
         },
       ),
     );
     return OfflineStore(db);
   }
+
+  static Future<void> _createLeadershipTable(DatabaseExecutor db) => db.execute(
+    'CREATE TABLE leadership (seq INTEGER PRIMARY KEY, scope TEXT NOT NULL, agency INTEGER NOT NULL, observed INTEGER NOT NULL)',
+  );
+
+  Future<List<LeaderObservation>> leadership(
+    String scope, {
+    int? leader,
+  }) => database.transaction((db) async {
+    const limit = 8;
+    var rows = await db.query(
+      'leadership',
+      where: 'scope = ?',
+      whereArgs: [scope],
+      orderBy: 'seq DESC',
+      limit: limit,
+    );
+    if (leader != null && (rows.isEmpty || rows.first['agency'] != leader)) {
+      await db.insert('leadership', {
+        'scope': scope,
+        'agency': leader,
+        'observed': DateTime.now().millisecondsSinceEpoch,
+      });
+      await db.rawDelete(
+        'DELETE FROM leadership WHERE scope = ? AND seq NOT IN (SELECT seq FROM leadership WHERE scope = ? ORDER BY seq DESC LIMIT ?)',
+        [scope, scope, limit],
+      );
+      rows = await db.query(
+        'leadership',
+        where: 'scope = ?',
+        whereArgs: [scope],
+        orderBy: 'seq DESC',
+        limit: limit,
+      );
+    }
+    return [
+      for (final row in rows)
+        (
+          agency: row['agency'] as int,
+          observedAt: DateTime.fromMillisecondsSinceEpoch(
+            row['observed'] as int,
+          ),
+        ),
+    ];
+  });
 
   Future<void> save(String scope, AccountSnapshot account) =>
       database.transaction((txn) => _save(txn, scope, account));
