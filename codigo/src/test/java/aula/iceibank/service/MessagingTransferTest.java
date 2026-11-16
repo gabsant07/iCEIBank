@@ -28,6 +28,7 @@ class MessagingTransferTest {
     @Autowired EventLogRepository events;
     @Autowired CreditConsumer consumer;
     @Autowired ObjectMapper mapper;
+    @Autowired VectorClockService clock;
     @MockitoBean MessagingService messaging;
 
     @Test void publishesWithoutCallingDestinationAndKeepsDebit() {
@@ -37,6 +38,22 @@ class MessagingTransferTest {
         assertEquals(0,accounts.findById(300L).orElseThrow().getBalance().compareTo(new BigDecimal("75.00")));
         verify(messaging).publish(eq(1),argThat(event -> event.transactionId().equals(result.id())
                 && event.timestampVetorial()[0] > 0));
+    }
+    @Test void persistsSendVectorBeforePublishingWithoutHoldingClockLock() {
+        accounts.save(new Account(315L,"Sender",new BigDecimal("100.00"),0));
+        doAnswer(call -> {
+            CreditEvent credit = call.getArgument(1);
+            assertFalse(Thread.holdsLock(clock), "RabbitMQ publication must not hold the banking transaction lock");
+            assertTrue(events.findAll().stream().anyMatch(event -> event.getType().equals("REMOTE_TRANSFER_SENT")
+                    && event.getDetails().contains(credit.transactionId().toString())
+                    && java.util.Arrays.equals(event.getTimestampVetorial(), credit.timestampVetorial())));
+            return null;
+        }).when(messaging).publish(eq(1), any());
+        var result = transfers.transfer(new TransferRequest(315L,316L,new BigDecimal("5.00")));
+        assertEquals(TransactionStatus.PUBLISHED, result.status());
+        assertTrue(events.findAll().stream().anyMatch(event -> event.getType().equals("REMOTE_TRANSFER_PUBLISHED")
+                && event.getDetails().contains(result.id().toString())
+                && event.getTimestampVetorial()[0] > result.timestampVetorial()[0]));
     }
     @Test void receivesVectorAndDoesNotCreditTwice() {
         accounts.save(new Account(303L,"Receiver",new BigDecimal("10.00"),0));

@@ -82,29 +82,40 @@ public class TransferService {
     public TransactionResponse remoteTransfer(TransferRequest request, int destinationAgency) {
         remoteDebitService.debitCommitted(request.sourceAccount(), request.amount());
         UUID transactionId = UUID.randomUUID();
-        long[] sendTimestamp = clock.sendEvent();
+        long[] sendTimestamp = agencyTransactions.execute(() -> {
+            long[] vector = clock.sendEvent();
+            eventLogService.register(TransactionType.REMOTE_TRANSFER_SENT.name(), vector,
+                    "Sending transfer " + transactionId + " to agency " + destinationAgency);
+            return vector;
+        });
         aula.iceibank.dto.CreditEvent credit = new aula.iceibank.dto.CreditEvent(transactionId, request.sourceAccount(),
                 request.destinationAccount(), request.amount(), properties.getAgencyId(), sendTimestamp);
         try {
             messaging.publish(destinationAgency, credit);
+        } catch (RuntimeException exception) {
+            agencyTransactions.execute(() -> {
+                long[] failureTimestamp = clock.localEvent();
+                transactionRepository.save(new BankTransaction(transactionId,
+                        TransactionType.REMOTE_TRANSFER_FAILED, request.sourceAccount(), request.destinationAccount(),
+                        request.amount(), TransactionStatus.INCONSISTENT, properties.getAgencyId(), failureTimestamp,
+                        "Debit committed; broker publication unconfirmed; delivery uncertain"));
+                eventLogService.register(TransactionType.REMOTE_TRANSFER_FAILED.name(), failureTimestamp,
+                        "Transfer " + transactionId + ": debit committed; broker confirmation missing");
+                return null;
+            });
+            throw new BusinessException(HttpStatus.BAD_GATEWAY,
+                    "Broker publication unconfirmed. Debit was not automatically reverted; delivery may have occurred. Transaction: "
+                            + transactionId);
+        }
+        return agencyTransactions.execute(() -> {
             BankTransaction transaction = transactionRepository.save(new BankTransaction(transactionId,
                     TransactionType.REMOTE_TRANSFER_SENT, request.sourceAccount(), request.destinationAccount(),
                     request.amount(), TransactionStatus.PUBLISHED, properties.getAgencyId(), sendTimestamp,
                     "Published to RabbitMQ; destination credit is asynchronous"));
-            eventLogService.register(TransactionType.REMOTE_TRANSFER_SENT.name(), sendTimestamp,
+            eventLogService.register("REMOTE_TRANSFER_PUBLISHED", clock.localEvent(),
                     "Published transfer " + transactionId + " to agency " + destinationAgency);
             return TransactionResponse.from(transaction);
-        } catch (RuntimeException exception) {
-            BankTransaction transaction = transactionRepository.save(new BankTransaction(transactionId,
-                    TransactionType.REMOTE_TRANSFER_FAILED, request.sourceAccount(), request.destinationAccount(),
-                    request.amount(), TransactionStatus.INCONSISTENT, properties.getAgencyId(), sendTimestamp,
-                    "Debit committed; broker publication unconfirmed; delivery uncertain"));
-            eventLogService.register(TransactionType.REMOTE_TRANSFER_FAILED.name(), sendTimestamp,
-                    "Transfer " + transactionId + ": debit committed; broker confirmation missing");
-            throw new BusinessException(HttpStatus.BAD_GATEWAY,
-                    "Broker publication unconfirmed. Debit was not automatically reverted; delivery may have occurred. Transaction: "
-                            + transaction.getId());
-        }
+        });
     }
 
     @Transactional
