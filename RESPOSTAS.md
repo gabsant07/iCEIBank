@@ -194,3 +194,45 @@ MessagingConfig configura iceibank.rejeitados e fila-agencia-<id>.dlq. Créditos
 Foram executados testes Java (JWT, contas, partição, transferência local, relógio vetorial, publicação com mensageria simulada, crédito idempotente e falhas), testes Node da comparação causal, build React e validação com três processos Java e RabbitMQ real. Transcript e logs estão em evidencias/sprint2/. Login e depósito também foram executados pelo React no navegador, com saldo final de 1510 e captura frontend-regressao.png. Os prints acadêmicos com Get-Date em terminal e o histórico incremental de commits continuam itens próprios de entrega; não foram fabricados.
 
 Foi utilizado Codex/OpenAI para analisar o roteiro, adaptar e implementar código, escrever testes e documentação e executar validações. Esta declaração identifica o apoio utilizado; o aluno deve revisar, compreender e ser capaz de explicar cada trecho antes da entrega.
+
+---
+
+## Sprint 3 — 5.5: Eleição Bully
+
+1. O maior ID é a regra de prioridade adotada para todos os nós. Uma regra invertida também seria válida se as consultas e decisões fossem invertidas de forma consistente: venceria a menor agência viva.
+2. Uma declaração transitória pode ocorrer quando uma agência mais alta ainda não responde, especialmente durante a subida. Isso é esperado, desde que os nós convirjam quando a rede estiver estável. Na execução de QA documentada, as três agências iniciaram eleições e a primeira declaração já foi da agência 2.
+3. Expor a rota de eleição sem autenticação permitiria que um cliente externo provocasse eleições e tráfego desnecessário. Nesta implementação, somente a consulta é pública; as duas rotas de controle exigem a chave interna compartilhada.
+
+## Sprint 3 — 6.4: Heartbeat e failover
+
+1. Com 100 ms, o nó tenta detectar falhas mais cedo, aumentando tráfego e sensibilidade a oscilações. Com 60 s, reduz o tráfego, mas pode manter uma líder indisponível na visão dos seguidores por cerca de um minuto, além dos timeouts e da eleição.
+2. O retorno da agência 2 troca de novo a liderança, conforme a regra de prioridade. Isso é aceitável com a liderança apenas informativa. Se ela coordenasse transações, a troca poderia interromper operações; seriam necessários mecanismos para recuperar o trabalho da líder anterior e impedir que duas líderes coordenassem a mesma operação.
+3. Uma resposta que chega depois do timeout é indistinguível de uma queda para aquela sondagem. Pode disparar reeleição. Bully converge quando as agências voltam a se comunicar de forma estável, mas não garante uma única líder durante uma partição.
+
+## Sprint 3 — 7.3: Histórico
+
+O QA com três processos registrou eleições iniciais e nenhuma troca antes de estabilizar em 2 na primeira execução. A sequência de declarações observada após desligamento e retorno foi 2 → 1 → 2. Mesmo sem troca inicial, anúncios e tentativas geram requisições, incrementos vetoriais e logs. Consulte as evidências de execução; outras ordens de subida podem produzir declarações transitórias diferentes.
+
+## Sprint 3 — 8.3: Flutter online
+
+1. O painel consulta a liderança a cada três segundos e tenta outra agência quando a preferida falha ou não conhece a líder. O intervalo deixa a mudança visível em poucos segundos sem consultar continuamente a rede. O timer é cancelado quando a tela é descartada.
+2. As agências podem discordar durante a transição. O app mostra o primeiro resultado válido do ciclo e o atualiza no próximo; é uma visão informativa, sem poderes de coordenar ou redirecionar transações.
+3. Foram reaproveitados os contratos REST, o envio de JWT e o roteamento por agência. O Flutter precisou de configuração de rede do Android, armazenamento seguro da sessão, cache persistente e um ciclo de sincronização com retomada.
+
+## Sprint 3 — 9.6: Sincronização no backend
+
+1. O saldo pode ter voltado ao mesmo valor depois de um débito e um crédito. A comparação do vetor ainda detecta os eventos; também distingue vetores iguais, anteriores, posteriores e concorrentes.
+2. O vetor é por agência. Portanto uma mutação em outra conta ou uma eleição pode gerar 409 mesmo sem alteração na conta consultada. Uma granularidade por conta exigiria persistir e atualizar atomicamente um marcador por conta em todos os caminhos de mutação. Consultas de saldo e polling não avançam o relógio.
+3. O app mantém o conflito visível e exibe o saldo confirmado devolvido pelo servidor. A pessoa pode revisar e reenviar explicitamente ou descartar. Reenviar silenciosamente com o vetor novo aplicaria a intenção sobre um estado que ela ainda não revisou.
+
+## Sprint 3 — 10.3: Flutter offline
+
+1. SQLite foi escolhido para persistir estados e atualizar, em uma transação, a conta confirmada e a operação da fila. Um armazenamento chave-valor simplificaria preferências pequenas, mas exigiria reconstruir consultas e consistência da fila por conta. O JWT usa armazenamento seguro separado.
+2. No Android, um depósito pendente de R$ 5 ficou em conflito após um depósito externo de R$ 7. O app mostrou saldo confirmado de R$ 1.517,00, manteve a pendência e ofereceu revisão ou descarte. O app não trata 409 como falha de conexão nem o remove silenciosamente.
+3. Saldo provisório pode sugerir que dinheiro já está disponível. O app o separa do saldo confirmado e rotula cada operação. A API ainda pode rejeitar por vetor obsoleto ou fundos insuficientes. Duas pendências com o mesmo vetor podem exigir revisão da segunda após a primeira avançar o estado.
+
+## Sprint 3 — Funcionalidade adicional e uso de IA
+
+O app guarda o histórico de líderes que observou, separado do painel que mostra apenas a líder atual. O script de backend é a fonte para investigar trocas que ocorreram entre duas consultas do app.
+
+Codex/OpenAI auxiliou na análise, na implementação, nos testes, na revisão e na documentação. As validações realizadas e as pendências estão registradas em SPRINT3_PROGRESS.md.

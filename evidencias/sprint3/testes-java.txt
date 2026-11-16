@@ -1,0 +1,11 @@
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.184 s -- in aula.iceibank.controller.AccountControllerTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.362 s -- in aula.iceibank.controller.AccountSynchronizationTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in aula.iceibank.controller.AuthControllerTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in aula.iceibank.controller.BullyControllerTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in aula.iceibank.controller.InternalTransferSecurityTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.125 s -- in aula.iceibank.controller.JwtSecurityTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s -- in aula.iceibank.service.AgencyRoutingServiceTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.372 s -- in aula.iceibank.service.AgencyStartupTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in aula.iceibank.service.LamportClockServiceTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.099 s -- in aula.iceibank.service.MessagingTransferTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in aula.iceibank.service.VectorClockServiceTest

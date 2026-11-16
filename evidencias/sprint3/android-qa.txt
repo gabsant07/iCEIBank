@@ -1,0 +1,66 @@
+
+domingo, 15 de novembro de 2026 22:04:23
+
+
+iCEIBank • Agência 0
+Sair
+Agência líder / Agência 2
+Collapsed
+Histórico de líderes / Trocas observadas neste app, Collapsed
+Consultar saldo
+Conta 3 • Ana Souza / Último saldo confirmado: R$ 1510,00
+Depositar
+Sacar
+Transferir
+Operações no aplicativo
+Depósito • R$ 10,00 • Conta 3 / Sincronizada
+
+domingo, 15 de novembro de 2026 22:05:06
+
+
+iCEIBank • Agência 0
+Sair
+Agência líder / Agência 2
+Collapsed
+Histórico de líderes / Trocas observadas neste app, Collapsed
+Consultar saldo
+Conta 3 • Ana Souza / Último saldo confirmado: R$ 1517,00
+Depositar
+Sacar
+Transferir
+Operação registrada no aparelho. Acompanhe o status abaixo.
+Operações no aplicativo
+Depósito • R$ 5,00 • Conta 3 / Em conflito / Agency state has changed since the operation was recorded
+Revisar conflito
+
+domingo, 15 de novembro de 2026 22:05:17
+
+
+iCEIBank • Agência 0
+Sair
+Agência líder / Agência 1
+Collapsed
+Histórico de líderes / Trocas observadas neste app, Collapsed
+Consultar saldo
+Conta 3 • Ana Souza / Último saldo confirmado: R$ 1517,00
+Depositar
+Sacar
+Transferir
+Operação registrada no aparelho. Acompanhe o status abaixo.
+Operações no aplicativo
+Depósito • R$ 5,00 • Conta 3 / Em conflito / Agency state has changed since the operation was recorded
+Revisar conflito
+iCEIBank • Agência 0
+Sair
+Agência líder / Agência 1
+Expanded
+Histórico de líderes / Trocas observadas neste app, Expanded
+Líder: agência 1 / 2026-11-16 01:05:09
+Líder: agência 2 / 2026-11-16 01:02:53
+Consultar saldo
+Conta 3 • Ana Souza / Último saldo confirmado: R$ 1517,00
+Depositar
+Sacar
+Transferir
+Operação registrada no aparelho. Acompanhe o status abaixo.
+Operações no aplicativo

@@ -1,0 +1,63 @@
+=== ELEICAO INICIAL ===
+Get-Date: 2026-11-15 22:00:48 -03:00
+PASS: JWT no ar para agencia 0
+PASS: JWT no ar para agencia 1
+PASS: JWT no ar para agencia 2
+PASS: agencias [0,1,2] convergiram para lider 2
+PASS: JWT exigido para contas
+PASS: anuncio de coordenador exige autenticacao interna
+=== FAILOVER E RETORNO ===
+Get-Date: 2026-11-15 22:00:58 -03:00
+PASS: agencias [0,1] convergiram para lider 1
+PASS: JWT no ar para agencia 2
+PASS: agencias [0,1,2] convergiram para lider 2
+=== CONFLITO NA SINCRONIZACAO ===
+Get-Date: 2026-11-15 22:01:05 -03:00
+PASS: saldo inclui vetor da agencia
+PASS: deposito online modifica conta
+PASS: vetor anterior rejeitado com HTTP 409
+PASS: 409 inclui saldo confirmado e vetor atualizado
+PASS: conflito nao modificou saldo
+=== LEITURAS SEGUIDAS E RETENTATIVA ===
+PASS: lider estavel durante polling
+PASS: consulta nao move o vetor
+PASS: lider estavel durante polling
+PASS: consulta nao move o vetor
+PASS: lider estavel durante polling
+PASS: consulta nao move o vetor
+PASS: lider estavel durante polling
+PASS: consulta nao move o vetor
+PASS: lider estavel durante polling
+PASS: consulta nao move o vetor
+PASS: lider estavel durante polling
+PASS: consulta nao move o vetor
+PASS: lider estavel durante polling
+PASS: consulta nao move o vetor
+PASS: lider estavel durante polling
+PASS: consulta nao move o vetor
+PASS: operacao revisada aceita com o novo vetor
+PASS: reenvio com vetor anterior nao duplica deposito
+PASS: solicitacoes simultaneas respondem com sucesso para a mesma chave
+PASS: saque concorrente aplicado uma unica vez
+PASS: reutilizar chave com valor diferente retorna conflito
+=== REGRESSAO BANCARIA COM RABBITMQ ===
+PASS: saque online preservado
+PASS: transferencia local concluida
+PASS: destino local recebeu credito
+PASS: transferencia remota publicada no RabbitMQ
+PASS: destino remoto recebeu credito pelo RabbitMQ
+PASS: origem conserva saldo esperado
+PASS: deposito confirmado antes da reinicializacao
+PASS: credito retido no broker com destino desligado
+PASS: JWT no ar para agencia 1
+PASS: H2 preservou saldo e RabbitMQ entregou credito apos retorno
+PASS: H2 preservou recibo idempotente apos reinicializacao e novo credito
+=== HISTORICO DE LIDERANCA ===
+Get-Date: 2026-11-15 22:01:17 -03:00
+=== Eventos Bully (hora de parede; declarações não garantem consenso) ===
+=== Declarações de liderança e falhas detectadas ===
+PASS: historico processa logs de tres agencias
+PASS: logs registram eleicoes
+PASS: logs registram queda detectada
+PASS: eventos confirmam a sequencia observada 2 -> 1 -> 2
+Lideres autodeclarados no log: 2,1,2

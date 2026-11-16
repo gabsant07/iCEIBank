@@ -1,6 +1,8 @@
 # ICEIBank
 
-Projeto de Sistemas Distribuídos — Sprints 1 e 2. API REST, RabbitMQ, relógio vetorial, frontend React e autenticação JWT.
+Projeto de Sistemas Distribuídos — API REST, RabbitMQ, relógio vetorial, frontend React e autenticação JWT. A Sprint 3 acrescenta eleição Bully e um cliente Flutter com sincronização offline.
+
+Consulte o [guia da Sprint 3](docs/SPRINT3.md) para executar as três agências e o app, observar o failover e testar a fila offline.
 
 ## Tecnologias
 
