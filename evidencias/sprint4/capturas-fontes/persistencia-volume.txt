@@ -1,0 +1,33 @@
+Consulta real de persistencia; saldo antes/depois do restart
+2026-12-06 20:02:06 -03:00
+ANTES:
+{
+  "accountNumber": 3,
+  "holderName": "Ana Souza",
+  "balance": 1499.0,
+  "agencyId": 0,
+  "createdAt": "2026-12-06T22:30:12.750018Z",
+  "vetorAtual": [
+    50,
+    44,
+    76
+  ],
+  "reserved": 0.0,
+  "availableBalance": 1499.0
+}
+DEPOIS:
+{
+  "accountNumber": 3,
+  "holderName": "Ana Souza",
+  "balance": 1499.0,
+  "agencyId": 0,
+  "createdAt": "2026-12-06T22:30:12.750018Z",
+  "vetorAtual": [
+    54,
+    49,
+    81
+  ],
+  "reserved": 0.0,
+  "availableBalance": 1499.0
+}
+PASS: saldo preservado no volume

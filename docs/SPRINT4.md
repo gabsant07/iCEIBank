@@ -68,7 +68,7 @@ O bootstrap cria SNS → SQS → Lambda `gerar-comprovante` → S3/DynamoDB, e A
 
 **Extra: outbox durável.** O evento é gravado no mesmo commit local da decisão bancária. Um scheduler publica depois, com backoff persistido. Se SNS estiver fora do ar ou a coordenadora cair antes de publicar, o evento permanece para reenvio. O consumidor trata duplicatas por txId e hash, com gravações condicionais, e informa falhas parciais do lote. Contas e valores são serializados como strings nos eventos Java para evitar arredondamento em JavaScript.
 
-O fluxo foi testado com execução real das Lambdas em containers usando LocalStack community **4.12**, em ambiente isolado. A imagem atual padrão exige token do usuário e precisa de uma validação adicional com esse token; o teste legado não substitui essa validação. Veja [documentação oficial](https://docs.localstack.cloud/aws/getting-started/auth-token/). O endpoint público de comprovantes serve ao laboratório local; uma implantação pública exige autorização por titular.
+O fluxo foi testado com execução real das Lambdas em containers usando LocalStack community **4.12** e, depois, a imagem atual **2026.11.2:6cefdf59**, com licença ativada pelo token local. Na versão atual passaram COMMIT/ABORT com comprovantes, os cenários de falha, bloqueio e reenvio da outbox após parada/retorno da nuvem. O bootstrap usa um lock no container para serializar o ready hook e chamadas manuais simultâneas. Veja [documentação oficial do token](https://docs.localstack.cloud/aws/getting-started/auth-token/). O endpoint público de comprovantes serve ao laboratório local; uma implantação pública exige autorização por titular.
 
 ## Parar
 
@@ -80,4 +80,4 @@ Os volumes nomeados são preservados. Não use `down -v` se quiser conservar con
 
 ## Evidências
 
-Consulte `evidencias/sprint4/README.md`. Transcrições são resultados reais de teste, não substitutos para os prints pedidos pelo professor. As capturas e a execução com token LocalStack atual ficam explicitamente identificadas como pendências quando não realizadas. Nenhum commit é criado automaticamente pelos scripts.
+Consulte `evidencias/sprint4/README.md`. As 13 capturas mostram um terminal com Get-Date, consultas reais e trechos das transcrições/logs dos testes; cada fonte é identificada, com hashes no manifesto. Elas não são imagens desenhadas de resultados nem afirmam mostrar a queda ocorrendo naquele instante. A execução completa na imagem atual está em `validacao-localstack-atual.txt`. Nenhum commit é criado automaticamente pelos scripts.

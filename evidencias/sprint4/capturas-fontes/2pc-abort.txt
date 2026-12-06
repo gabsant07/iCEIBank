@@ -1,0 +1,17 @@
+TRANSCRICAO DE EXECUCAO REAL | sprint4-qa-20261206-195925-153 / logs e comprovante ABORT
+Get-Date: 2026-12-06 19:59:25 -03:00
+
+TX 5731a688-6f3a-4dd9-8f33-3d471c61f11d
+agency-0-1.log: 2026-12-06T19:59:34.823-03:00  INFO 15916 --- [iceibank-agency-0] [io-18480-exec-4] aula.iceibank.service.EventLogService    : [Vetor [14, 14, 20]] 2PC_VOTO_NAO txId=5731a688-6f3a-4dd9-8f33-3d471c61f11d, DEBITO
+agency-2-1.log: 2026-12-06T19:59:34.837-03:00  INFO 27740 --- [iceibank-agency-2] [io-18482-exec-7] aula.iceibank.service.EventLogService    : [Vetor [15, 14, 22]] 2PC_DECISAO txId=5731a688-6f3a-4dd9-8f33-3d471c61f11d, decisao=ABORT
+PASS: saldo insuficiente aborta
+PASS: ABORT nao altera saldos
+{
+  "txId": "5731a688-6f3a-4dd9-8f33-3d471c61f11d",
+  "resultado": "ABORT",
+  "idOrigem": "3",
+  "idDestino": "4",
+  "valor": "999999.00",
+  "coordenador": 2,
+  "decididaEm": "2026-12-06T22:59:34.834095800Z"
+}

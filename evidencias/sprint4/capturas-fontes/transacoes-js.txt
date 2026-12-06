@@ -1,0 +1,26 @@
+Consulta real: GET /2pc/transacoes nas tres agencias
+2026-12-06 19:58:23 -03:00
+AGENCIA 0
+
+txId                                 papel        tipo    estado resultado status
+----                                 -----        ----    ------ --------- ------
+39f55ac4-00ea-4495-8548-a27f7ed2d07f PARTICIPANTE DEBITO  COMMIT           
+d97a69c1-3ca0-4380-9e89-349715370b61 PARTICIPANTE DEBITO  ABORT            
+d97a69c1-3ca0-4380-9e89-349715370b61 PARTICIPANTE CREDITO ABORT            
+
+
+AGENCIA 1
+
+txId                                 papel        tipo    estado resultado status
+----                                 -----        ----    ------ --------- ------
+39f55ac4-00ea-4495-8548-a27f7ed2d07f PARTICIPANTE CREDITO COMMIT           
+
+
+AGENCIA 2
+
+txId                                 papel       tipo estado resultado status
+----                                 -----       ---- ------ --------- ------
+39f55ac4-00ea-4495-8548-a27f7ed2d07f COORDENADOR             COMMIT    COMPLETED
+d97a69c1-3ca0-4380-9e89-349715370b61 COORDENADOR             ABORT     ABORTED
+
+

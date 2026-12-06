@@ -1,0 +1,18 @@
+Consulta real: GET /_localstack/info e /_localstack/health
+2026-12-06 19:58:20 -03:00
+{
+  "version": "2026.11.2:6cefdf59",
+  "edition": "pro",
+  "activated": true
+}
+
+Name       Value
+----       -----
+apigateway running
+dynamodb   running
+lambda     running
+s3         running
+sns        running
+sqs        running
+
+

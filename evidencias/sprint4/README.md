@@ -11,11 +11,13 @@ Execução em 06/12/2026, horário America/Sao_Paulo. Nenhuma captura de tela fo
 - `flutter-analyze.txt`, `flutter-tests.txt`: análise sem problemas e sete testes aprovados.
 - `frontend-build.txt`: build de produção React/Vite aprovado.
 
-O QA de nuvem usou **LocalStack community 4.12**, porta 4567, Lambdas Node.js 22 realmente executadas em containers. A imagem atual padrão do Compose não foi validada com token; depende de `LOCALSTACK_AUTH_TOKEN` configurado pelo usuário. No teste, o reinício do emulador apagou recursos: o bootstrap os recriou e a outbox reenviou o evento. O teste final passou.
+O primeiro QA de nuvem usou **LocalStack community 4.12**, porta 4567, Lambdas Node.js 22 realmente executadas em containers. Depois foi validada a imagem atual **2026.11.2:6cefdf59**, porta 4566, com licença ativada e token somente no `.env`. `validacao-localstack-atual.txt` registra a execução completa aprovada entre 19:59 e 20:01. `localstack-atual.json` registra a versão e a ativação, sem credenciais. `receipt-outbox-recovery-atual.json` é o comprovante da retomada nessa versão.
 
-## Capturas exigidas pelo professor — ainda pendentes
+Na validação atual, o ready hook e o script de teste tentaram inicializar recursos simultaneamente. O bootstrap passou a usar lock exclusivo no container; após a correção, o teste completo, incluindo parada/retorno e reenvio da outbox, passou.
 
-As transcrições acima comprovam execuções, mas não substituem os prints com `Get-Date` visível. O roteiro enumera os seguintes 13 nomes, embora o checklist mencione 12:
+## Capturas exigidas pelo professor — concluídas
+
+Os 13 PNGs são capturas reais da tela com terminal e `Get-Date`, sem edição da imagem. O terminal exibe consultas efetivamente executadas e trechos de logs/transcrições dos testes atuais, identificados como transcrição quando aplicável. São registros da exibição desses resultados, não uma alegação de que a queda aconteceu no instante da captura. As saídas exibidas estão em `capturas-fontes/`; `capturas-manifest.json` registra os hashes das fontes e imagens. O roteiro enumera 13 nomes, embora o checklist mencione 12:
 
 | Arquivo | Conteúdo a capturar |
 |---|---|
@@ -33,4 +35,4 @@ As transcrições acima comprovam execuções, mas não substituem os prints com
 | `api-comprovante.png` | consulta por txId no API Gateway |
 | `nuvem-fora-do-ar.png` | transferência concluída com nuvem parada |
 
-Use o guia `docs/SPRINT4.md` para reproduzir. Segredos e JWT não devem aparecer nas capturas. Não apresentar o teste legado como validação da imagem LocalStack atual.
+Use o guia `docs/SPRINT4.md` para reproduzir. Segredos e JWT não aparecem nas capturas. Os arquivos legados foram preservados e não são apresentados como resultados da versão atual.

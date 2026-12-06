@@ -116,4 +116,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    # The ready hook and an explicit Compose/QA invocation may start together.
+    # Serialize bootstrap within the Linux container to avoid create-table races.
+    import fcntl
+    with open('/tmp/iceibank-bootstrap.lock', 'a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        main()

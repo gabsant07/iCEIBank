@@ -1,0 +1,26 @@
+TRANSCRICAO DE EXECUCAO REAL | sprint4-qa-20261206-195925-153 / parada e retorno do LocalStack atual
+Get-Date: 2026-12-06 19:59:25 -03:00
+
+PASS: banco conclui com nuvem parada
+PASS: nuvem fora do ar conserva soma
+PASS: outbox reenvia comprovante depois do retorno da nuvem
+{
+  "coordenador": 2,
+  "decididaEm": "2026-12-06T23:00:50.692396300Z",
+  "hash": "4a3b1c2ef38b3ee593674bb74ecdab09fea26e475f61709c2fb45bc8b76db642",
+  "idDestino": "4",
+  "idOrigem": "3",
+  "key": "comprovantes/a1593830-9cba-474a-97f6-7a31ef531879.json",
+  "resultado": "COMMIT",
+  "txId": "a1593830-9cba-474a-97f6-7a31ef531879",
+  "valor": "3.00",
+  "comprovante": {
+    "txId": "a1593830-9cba-474a-97f6-7a31ef531879",
+    "resultado": "COMMIT",
+    "idOrigem": "3",
+    "idDestino": "4",
+    "valor": "3.00",
+    "coordenador": 2,
+    "decididaEm": "2026-12-06T23:00:50.692396300Z"
+  }
+}

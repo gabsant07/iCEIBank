@@ -1,0 +1,8 @@
+Consulta executada agora: docker compose ps
+
+NAME                            IMAGE                          COMMAND                  SERVICE      CREATED              STATUS                        PORTS
+iceibank-project-agencia-0-1    iceibank-agencia:sprint4       "java -jar /app/icei…"   agencia-0    About a minute ago   Up 58 seconds (healthy)       127.0.0.1:8581->8581/tcp
+iceibank-project-agencia-1-1    iceibank-agencia:sprint4       "java -jar /app/icei…"   agencia-1    About a minute ago   Up 58 seconds (healthy)       127.0.0.1:8582->8582/tcp
+iceibank-project-agencia-2-1    iceibank-agencia:sprint4       "java -jar /app/icei…"   agencia-2    About a minute ago   Up 58 seconds (healthy)       127.0.0.1:8583->8583/tcp
+iceibank-project-localstack-1   localstack/localstack:latest   "docker-entrypoint.sh"   localstack   2 minutes ago        Up About a minute (healthy)   127.0.0.1:4566->4566/tcp
+iceibank-project-rabbitmq-1     rabbitmq:4-management          "docker-entrypoint.s…"   rabbitmq     16 minutes ago       Up 16 minutes (healthy)       127.0.0.1:5672->5672/tcp, 127.0.0.1:15672->15672/tcp

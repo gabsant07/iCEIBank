@@ -1,0 +1,4 @@
+Consulta real: GET http://localhost:8581/2pc/transacoes SEM token interno
+2026-12-06 19:58:23 -03:00
+HTTP 401
+{"message":"Token interno ausente ou inválido"}

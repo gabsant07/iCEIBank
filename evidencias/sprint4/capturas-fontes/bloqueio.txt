@@ -1,0 +1,27 @@
+TRANSCRICAO DE EXECUCAO REAL | sprint4-qa-20261206-195925-153 / estado capturado durante bloqueio
+Get-Date: 2026-12-06 19:59:25 -03:00
+
+{
+  "decisao": "PREPARED",
+  "txId": "d469efbd-51d5-49b5-b0ce-465f069fee19",
+  "participantes": [
+    {
+      "tipo": "DEBITO",
+      "estado": "PREPARED"
+    }
+  ]
+}
+=== CENARIO 4: COORDENADOR CAI APOS PREPARE ===
+PASS: agencia 2 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: coordenador interrompido apos PREPARE
+PASS: lider 1 nas agencias 0,1
+PASS: participante permanece PREPARED sem decisao
+PASS: reserva impede gastar saldo preparado
+PASS: PREPARED nao autoaborta por timeout
+PASS: agencia 2 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: coordenador original recupera transacao bloqueada
+PASS: recuperacao apos PREPARE conserva soma
+agency-0-1.log: 2026-12-06T20:00:15.382-03:00  INFO 15916 --- [iceibank-agency-0] [-phase-recovery] aula.iceibank.service.EventLogService    : [Vetor [55, 51, 92]] 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR txId=d469efbd-51d5-49b5-b0ce-465f069fee19, coordenador=2
+agency-1-6.log: 2026-12-06T20:00:15.388-03:00  INFO 3036 --- [iceibank-agency-1] [-phase-recovery] aula.iceibank.service.EventLogService    : [Vetor [54, 62, 94]] 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR txId=d469efbd-51d5-49b5-b0ce-465f069fee19, coordenador=2

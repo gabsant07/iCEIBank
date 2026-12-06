@@ -1,0 +1,7 @@
+{
+  "checkedAt": "2026-12-06T20:05:05.2798117-03:00",
+  "version": "2026.11.2:6cefdf59",
+  "edition": "pro",
+  "licenseActivated": true,
+  "image": "localstack/localstack:latest"
+}

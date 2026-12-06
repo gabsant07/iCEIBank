@@ -1,0 +1,15 @@
+Consultas reais S3 e DynamoDB
+2026-12-06 20:00:13 -03:00
+TX ff0c3f8c-589e-430b-a179-449bf5d2e67d
+S3: objeto comprovantes/<txId>.json
+{
+    "ContentType": "application/json",
+    "ContentLength": 177,
+    "LastModified": "Sun, 06 Dec 2026 22:59:37 GMT"
+}
+DynamoDB: registro do mesmo txId
+{
+    "txId": "ff0c3f8c-589e-430b-a179-449bf5d2e67d",
+    "resultado": "COMMIT",
+    "valor": "25.00"
+}

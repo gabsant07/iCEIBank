@@ -1,0 +1,12 @@
+TRANSCRICAO DE EXECUCAO REAL | sprint4-qa-20261206-195925-153 / logs das agencias
+Get-Date: 2026-12-06 19:59:25 -03:00
+
+TX ff0c3f8c-589e-430b-a179-449bf5d2e67d
+agency-0-1.log: 2026-12-06T19:59:34.315-03:00  INFO 15916 --- [iceibank-agency-0] [io-18480-exec-7] aula.iceibank.service.EventLogService    : [Vetor [7, 5, 11]] 2PC_PREPARADO txId=ff0c3f8c-589e-430b-a179-449bf5d2e67d, DEBITO
+agency-0-1.log: 2026-12-06T19:59:34.661-03:00  INFO 15916 --- [iceibank-agency-0] [io-18480-exec-6] aula.iceibank.service.EventLogService    : [Vetor [11, 10, 16]] 2PC_COMMIT txId=ff0c3f8c-589e-430b-a179-449bf5d2e67d, DEBITO
+agency-1-1.log: 2026-12-06T19:59:34.583-03:00  INFO 14036 --- [iceibank-agency-1] [io-18481-exec-8] aula.iceibank.service.EventLogService    : [Vetor [8, 9, 13]] 2PC_PREPARADO txId=ff0c3f8c-589e-430b-a179-449bf5d2e67d, CREDITO
+agency-1-1.log: 2026-12-06T19:59:34.712-03:00  INFO 14036 --- [iceibank-agency-1] [io-18481-exec-9] aula.iceibank.service.EventLogService    : [Vetor [12, 13, 18]] 2PC_COMMIT txId=ff0c3f8c-589e-430b-a179-449bf5d2e67d, CREDITO
+agency-2-1.log: 2026-12-06T19:59:34.619-03:00  INFO 27740 --- [iceibank-agency-2] [io-18482-exec-9] aula.iceibank.service.EventLogService    : [Vetor [8, 10, 15]] 2PC_DECISAO txId=ff0c3f8c-589e-430b-a179-449bf5d2e67d, decisao=COMMIT
+PASS: transferencia 2PC concluida
+PASS: debito e credito aplicados
+PASS: COMMIT conserva soma de saldos
