@@ -1,6 +1,8 @@
 # ICEIBank
 
-Projeto de Sistemas Distribuídos — API REST, RabbitMQ, relógio vetorial, frontend React e autenticação JWT. A Sprint 3 acrescenta eleição Bully e um cliente Flutter com sincronização offline.
+Projeto de Sistemas Distribuídos — API REST, RabbitMQ, relógio vetorial, frontend React e autenticação JWT. A Sprint 3 acrescenta eleição Bully e um cliente Flutter com sincronização offline. A Sprint 4 adiciona 2PC, reservas duráveis, containers e comprovantes serverless com outbox.
+
+Execução e testes atuais: [guia da Sprint 4](docs/SPRINT4.md).
 
 Consulte o [guia da Sprint 3](docs/SPRINT3.md) para executar as três agências e o app, observar o failover e testar a fila offline.
 
@@ -18,7 +20,7 @@ A análise e as instruções da Sprint 2 estão em [docs/SPRINT2.md](docs/SPRINT
 
 ## Arquitetura
 
-Não existe servidor bancário central. O mesmo JAR roda nas portas 8080, 8081 e 8082, com um H2 próprio em cada processo. A agência dona da conta é calculada com `floorMod(accountNumber, 3)`. Transferências remotas são publicadas na exchange topic iceibank.eventos e consumidas de forma assíncrona pelo destino. Configure RABBITMQ_URL antes de iniciar.
+O mesmo JAR roda nas portas 8581, 8582 e 8583, com um H2 próprio por agência. A dona da conta é calculada com `floorMod(accountNumber, 3)`. Na Sprint 4, a líder Bully coordena transferências por 2PC. O consumidor RabbitMQ e a exchange `iceibank.eventos` da Sprint 2 são preservados para compatibilidade, mas a transferência pública passa pelo novo protocolo. Defina `RABBITMQ_URL` para configurar o broker fora dos containers.
 
 ## Principais rotas
 
@@ -37,13 +39,14 @@ Todas essas rotas, exceto o login, exigem JWT. O console H2 continua público. O
 
 ## Executar o projeto completo
 
-Com Java 21, Maven e Node.js 20.19 ou superior instalados, execute no PowerShell:
+Com Java 21, Node.js compatível com o Vite e Docker Desktop aberto, execute no PowerShell a partir da raiz do projeto:
 
 ```powershell
+docker compose up -d --wait
 .\codigo\scripts\start-complete-project.ps1
 ```
 
-O script gera o backend, abre as três agências e inicia o frontend em `http://localhost:5173`.
+O painel do RabbitMQ fica em `http://localhost:15672` (usuário `iceibank`, senha `iceibank-local`). O script gera o backend, abre as três agências e inicia o frontend em `http://localhost:5173`.
 
 O projeto cria automaticamente duas contas por agência para testes. Consulte a tabela de contas e logins em `docs/EXECUCAO.md`.
 

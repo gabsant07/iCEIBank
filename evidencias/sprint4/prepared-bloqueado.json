@@ -1,0 +1,10 @@
+{
+  "txId": "76e92a0d-756a-4f8e-a1d8-c3995da479f2",
+  "decisao": "PREPARED",
+  "participantes": [
+    {
+      "tipo": "DEBITO",
+      "estado": "PREPARED"
+    }
+  ]
+}

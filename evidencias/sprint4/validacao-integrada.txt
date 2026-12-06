@@ -1,0 +1,415 @@
+**********************
+PowerShell transcript start
+Start time: 20261206194537
+**********************
+Get-Date: 2026-12-06 19:45:37 -03:00
+Artefatos reais: C:\trabalho\ICEIBank\ICEIBank-Completo\iceibank-project\codigo\target\sprint4-qa-20261206-194537-428
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18480)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18480)""
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18480)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18480)""
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18480)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18480)""
+PASS: agencia 0 disponivel
+PASS: agencia 1 disponivel
+PASS: agencia 2 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: JWT protege contas
+=== CENARIO 1: COMMIT NORMAL ===
+{
+  "body": {
+    "id": "ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8",
+    "txId": "ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8",
+    "type": "REMOTE_TRANSFER_SENT",
+    "sourceAccount": 3,
+    "destinationAccount": 4,
+    "amount": 25.0,
+    "status": "COMPLETED",
+    "resultado": "COMMIT",
+    "decisao": "COMMIT",
+    "agencyId": 2,
+    "timestampVetorial": [
+      13,
+      15,
+      22
+    ],
+    "lamportTimestamp": 50,
+    "createdAt": "2026-12-06T22:45:45.906761Z",
+    "message": "2PC COMMIT"
+  },
+  "status": 200
+}
+PASS: transferencia 2PC concluida
+PASS: debito e credito aplicados
+PASS: COMMIT conserva soma de saldos
+=== CENARIO 2: ABORT POR SALDO INSUFICIENTE ===
+PASS: saldo insuficiente aborta
+PASS: ABORT nao altera saldos
+PASS: recibo cloud real para ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8
+PASS: recibo cloud real para c56652cd-c40e-4395-a369-674a15936be3
+=== CENARIO 3: PARTICIPANTE INDISPONIVEL ===
+PASS: participante ausente causa ABORT
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+PASS: agencia 1 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: retorno de participante preserva soma apos ABORT
+=== PARTICIPANTE: participante-apos-votar ===
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+PASS: agencia 1 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: queda real em participante-apos-votar
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+PASS: agencia 1 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: participante recupera participante-apos-votar
+PASS: recuperacao participante-apos-votar conserva soma
+PASS: sem reservas apos participante-apos-votar
+=== PARTICIPANTE: participante-antes-de-aplicar ===
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+PASS: agencia 1 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: queda real em participante-antes-de-aplicar
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18481)""
+PASS: agencia 1 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: participante recupera participante-antes-de-aplicar
+PASS: recuperacao participante-antes-de-aplicar conserva soma
+PASS: sem reservas apos participante-antes-de-aplicar
+=== CENARIO 4: COORDENADOR CAI APOS PREPARE ===
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+PASS: agencia 2 disponivel
+PASS: lider 2 nas agencias 0,1,2
+{
+  "body": {
+    "timestamp": "2026-12-06T22:46:36.761202Z",
+    "status": 503,
+    "error": "Service Unavailable",
+    "message": "Coordenador indisponível ou resposta perdida. O resultado pode estar em recuperação; consulte os saldos antes de repetir.",
+    "path": "/api/transfers"
+  },
+  "status": 503
+}
+PASS: coordenador interrompido apos PREPARE
+PASS: lider 1 nas agencias 0,1
+PASS: participante permanece PREPARED sem decisao
+PASS: reserva impede gastar saldo preparado
+PASS: PREPARED nao autoaborta por timeout
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+PASS: agencia 2 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: coordenador original recupera transacao bloqueada
+PASS: recuperacao apos PREPARE conserva soma
+=== CENARIO 5: COORDENADOR CAI APOS PRIMEIRO COMMIT ===
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+PASS: agencia 2 disponivel
+PASS: lider 2 nas agencias 0,1,2
+{
+  "body": {
+    "timestamp": "2026-12-06T22:46:54.801450700Z",
+    "status": 503,
+    "error": "Service Unavailable",
+    "message": "Coordenador indisponível ou resposta perdida. O resultado pode estar em recuperação; consulte os saldos antes de repetir.",
+    "path": "/api/transfers"
+  },
+  "status": 503
+}
+PASS: coordenador interrompido apos primeiro COMMIT
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+PASS: agencia 2 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: ambos participantes terminam decisao COMMIT
+PASS: reenvio idempotente de COMMIT conserva soma
+=== COORDENADOR CAI APOS DECISAO DURAVEL ===
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+PASS: agencia 2 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: queda apos decisao COMMIT
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+PS>TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+>> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente. (127.0.0.1:18482)""
+PASS: agencia 2 disponivel
+PASS: lider 2 nas agencias 0,1,2
+PASS: COMMIT duravel entregue apos retorno
+PASS: decisao duravel conserva soma
+PASS: banco conclui com nuvem parada
+PASS: nuvem fora do ar conserva soma
+PASS: LocalStack de teste voltou
+ICEIBank cloud resources ready. SNS topic: arn:aws:sns:us-east-1:000000000000:iceibank-transacoes
+Receipt API: http://localhost:4566/restapis/rw7eurgapg/dev/_user_request_/comprovantes/<txId>
+PASS: outbox reenvia comprovante depois do retorno da nuvem
+PASS: 2PC suporta dois participantes na mesma agencia
+=== Transações 2PC (registros observados; logs não substituem estado persistido) ===
+
+TX ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8
+2026-12-06T22:45:45.912542700Z | Agência 2 | 2PC_ENVIO | vetor=[3,6,14] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, acao=PREPARE, destino=0"
+2026-12-06T22:45:45.929938300Z | Agência 0 | 2PC_RECEBIDO | vetor=[7,6,14] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8"
+2026-12-06T22:45:46.126990900Z | Agência 0 | 2PC_PREPARADO | vetor=[8,6,14] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, DEBITO"
+2026-12-06T22:45:46.137589700Z | Agência 0 | 2PC_ENVIO | vetor=[9,6,14] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, acao=REPLY, destino=0"
+2026-12-06T22:45:46.148920100Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[9,6,15] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8"
+2026-12-06T22:45:46.152197Z | Agência 2 | 2PC_ENVIO | vetor=[9,6,16] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, acao=PREPARE, destino=1"
+2026-12-06T22:45:46.166658400Z | Agência 1 | 2PC_RECEBIDO | vetor=[9,9,16] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8"
+2026-12-06T22:45:46.351331300Z | Agência 1 | 2PC_PREPARADO | vetor=[9,10,16] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, CREDITO"
+2026-12-06T22:45:46.357206600Z | Agência 1 | 2PC_ENVIO | vetor=[9,11,16] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, acao=REPLY, destino=1"
+2026-12-06T22:45:46.362715800Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[9,11,17] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8"
+2026-12-06T22:45:46.368804200Z | Agência 2 | 2PC_DECISAO | vetor=[9,11,18] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, decisao=COMMIT"
+2026-12-06T22:45:46.391328800Z | Agência 2 | 2PC_ENVIO | vetor=[9,11,19] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, acao=COMMIT, destino=0"
+2026-12-06T22:45:46.400715300Z | Agência 0 | 2PC_RECEBIDO | vetor=[10,11,19] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8"
+2026-12-06T22:45:46.408563500Z | Agência 0 | 2PC_COMMIT | vetor=[12,11,19] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, DEBITO"
+2026-12-06T22:45:46.412660700Z | Agência 0 | 2PC_ENVIO | vetor=[13,11,19] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, acao=REPLY, destino=0"
+2026-12-06T22:45:46.417686500Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[13,11,20] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8"
+2026-12-06T22:45:46.424365700Z | Agência 2 | 2PC_ENVIO | vetor=[13,11,21] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, acao=COMMIT, destino=1"
+2026-12-06T22:45:46.432668200Z | Agência 1 | 2PC_RECEBIDO | vetor=[13,12,21] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8"
+2026-12-06T22:45:46.441280500Z | Agência 1 | 2PC_COMMIT | vetor=[13,14,21] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, CREDITO"
+2026-12-06T22:45:46.452646300Z | Agência 1 | 2PC_ENVIO | vetor=[13,15,21] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8, acao=REPLY, destino=1"
+2026-12-06T22:45:46.458218700Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[13,15,22] | "txId=ed1dfca0-7f9c-4b6b-a931-cc4fedd95df8"
+
+TX c56652cd-c40e-4395-a369-674a15936be3
+2026-12-06T22:45:46.532097700Z | Agência 2 | 2PC_ENVIO | vetor=[13,15,23] | "txId=c56652cd-c40e-4395-a369-674a15936be3, acao=PREPARE, destino=0"
+2026-12-06T22:45:46.538675500Z | Agência 0 | 2PC_RECEBIDO | vetor=[14,15,23] | "txId=c56652cd-c40e-4395-a369-674a15936be3"
+2026-12-06T22:45:46.542990200Z | Agência 0 | 2PC_VOTO_NAO | vetor=[15,15,23] | "txId=c56652cd-c40e-4395-a369-674a15936be3, DEBITO"
+2026-12-06T22:45:46.548674700Z | Agência 0 | 2PC_ENVIO | vetor=[16,15,23] | "txId=c56652cd-c40e-4395-a369-674a15936be3, acao=REPLY, destino=0"
+2026-12-06T22:45:46.552191300Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[16,15,24] | "txId=c56652cd-c40e-4395-a369-674a15936be3"
+2026-12-06T22:45:46.556711900Z | Agência 2 | 2PC_DECISAO | vetor=[16,15,25] | "txId=c56652cd-c40e-4395-a369-674a15936be3, decisao=ABORT"
+2026-12-06T22:45:46.562999100Z | Agência 2 | 2PC_ENVIO | vetor=[16,15,26] | "txId=c56652cd-c40e-4395-a369-674a15936be3, acao=ABORT, destino=0"
+2026-12-06T22:45:46.569137300Z | Agência 0 | 2PC_RECEBIDO | vetor=[17,15,26] | "txId=c56652cd-c40e-4395-a369-674a15936be3"
+2026-12-06T22:45:46.574146500Z | Agência 0 | 2PC_ENVIO | vetor=[18,15,26] | "txId=c56652cd-c40e-4395-a369-674a15936be3, acao=REPLY, destino=0"
+2026-12-06T22:45:46.577834700Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[18,15,27] | "txId=c56652cd-c40e-4395-a369-674a15936be3"
+2026-12-06T22:45:46.582749500Z | Agência 2 | 2PC_ENVIO | vetor=[18,15,28] | "txId=c56652cd-c40e-4395-a369-674a15936be3, acao=ABORT, destino=1"
+2026-12-06T22:45:46.589069600Z | Agência 1 | 2PC_RECEBIDO | vetor=[18,16,28] | "txId=c56652cd-c40e-4395-a369-674a15936be3"
+2026-12-06T22:45:46.595697Z | Agência 1 | 2PC_ENVIO | vetor=[18,17,28] | "txId=c56652cd-c40e-4395-a369-674a15936be3, acao=REPLY, destino=1"
+2026-12-06T22:45:46.600475100Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[18,17,29] | "txId=c56652cd-c40e-4395-a369-674a15936be3"
+
+TX 9ca33a4f-7627-413b-9fb2-b6213adac114
+2026-12-06T22:45:59.286073300Z | Agência 2 | 2PC_ENVIO | vetor=[18,17,30] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=PREPARE, destino=0"
+2026-12-06T22:45:59.292584900Z | Agência 0 | 2PC_RECEBIDO | vetor=[19,17,30] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114"
+2026-12-06T22:45:59.297670900Z | Agência 0 | 2PC_PREPARADO | vetor=[20,17,30] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, DEBITO"
+2026-12-06T22:45:59.300179500Z | Agência 0 | 2PC_ENVIO | vetor=[21,17,30] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=REPLY, destino=0"
+2026-12-06T22:45:59.303181200Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[21,17,31] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114"
+2026-12-06T22:45:59.306689900Z | Agência 2 | 2PC_ENVIO | vetor=[21,17,32] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=PREPARE, destino=1"
+2026-12-06T22:45:59.311763100Z | Agência 2 | 2PC_DECISAO | vetor=[21,17,33] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, decisao=ABORT"
+2026-12-06T22:45:59.316801400Z | Agência 2 | 2PC_ENVIO | vetor=[21,17,34] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=ABORT, destino=0"
+2026-12-06T22:45:59.323893800Z | Agência 0 | 2PC_RECEBIDO | vetor=[22,17,34] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114"
+2026-12-06T22:45:59.327410200Z | Agência 0 | 2PC_ABORT | vetor=[23,17,34] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, DEBITO"
+2026-12-06T22:45:59.330917700Z | Agência 0 | 2PC_ENVIO | vetor=[24,17,34] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=REPLY, destino=0"
+2026-12-06T22:45:59.334422700Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[24,17,35] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114"
+2026-12-06T22:45:59.338994200Z | Agência 2 | 2PC_ENVIO | vetor=[24,17,36] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=ABORT, destino=1"
+2026-12-06T22:46:01.145377300Z | Agência 2 | 2PC_ENVIO | vetor=[24,17,37] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=ABORT, destino=1"
+2026-12-06T22:46:03.154911500Z | Agência 2 | 2PC_ENVIO | vetor=[24,17,38] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=ABORT, destino=1"
+2026-12-06T22:46:05.167244500Z | Agência 2 | 2PC_ENVIO | vetor=[24,19,43] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=ABORT, destino=1"
+2026-12-06T22:46:07.188982200Z | Agência 2 | 2PC_ENVIO | vetor=[24,19,44] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=ABORT, destino=1"
+2026-12-06T22:46:09.198910200Z | Agência 2 | 2PC_ENVIO | vetor=[33,22,56] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=ABORT, destino=1"
+2026-12-06T22:46:11.213761Z | Agência 2 | 2PC_ENVIO | vetor=[33,22,58] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=ABORT, destino=1"
+2026-12-06T22:46:13.227490100Z | Agência 2 | 2PC_ENVIO | vetor=[33,22,60] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=ABORT, destino=1"
+2026-12-06T22:46:15.245082300Z | Agência 2 | 2PC_ENVIO | vetor=[33,27,66] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=ABORT, destino=1"
+2026-12-06T22:46:15.257209Z | Agência 1 | 2PC_RECEBIDO | vetor=[33,29,66] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114"
+2026-12-06T22:46:15.264808300Z | Agência 1 | 2PC_ENVIO | vetor=[33,30,66] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114, acao=REPLY, destino=1"
+2026-12-06T22:46:15.268830400Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[33,30,67] | "txId=9ca33a4f-7627-413b-9fb2-b6213adac114"
+
+TX 86df203e-b31c-4fb5-b520-480ad3668230
+2026-12-06T22:46:08.565723500Z | Agência 2 | 2PC_ENVIO | vetor=[24,22,49] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, acao=PREPARE, destino=0"
+2026-12-06T22:46:08.572796Z | Agência 0 | 2PC_RECEBIDO | vetor=[27,22,49] | "txId=86df203e-b31c-4fb5-b520-480ad3668230"
+2026-12-06T22:46:08.577929500Z | Agência 0 | 2PC_PREPARADO | vetor=[28,22,49] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, DEBITO"
+2026-12-06T22:46:08.580934200Z | Agência 0 | 2PC_ENVIO | vetor=[29,22,49] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, acao=REPLY, destino=0"
+2026-12-06T22:46:08.584476700Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[29,22,50] | "txId=86df203e-b31c-4fb5-b520-480ad3668230"
+2026-12-06T22:46:08.587271700Z | Agência 2 | 2PC_ENVIO | vetor=[29,22,51] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, acao=PREPARE, destino=1"
+2026-12-06T22:46:08.601939600Z | Agência 1 | 2PC_RECEBIDO | vetor=[29,24,51] | "txId=86df203e-b31c-4fb5-b520-480ad3668230"
+2026-12-06T22:46:08.787202200Z | Agência 1 | 2PC_PREPARADO | vetor=[29,25,51] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, CREDITO"
+2026-12-06T22:46:09.102963100Z | Agência 2 | 2PC_DECISAO | vetor=[29,22,52] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, decisao=ABORT"
+2026-12-06T22:46:09.114649800Z | Agência 2 | 2PC_ENVIO | vetor=[29,22,53] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, acao=ABORT, destino=0"
+2026-12-06T22:46:09.117661900Z | Agência 0 | 2PC_ABORT | vetor=[30,22,49] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, DEBITO"
+2026-12-06T22:46:09.122299900Z | Agência 0 | 2PC_RECEBIDO | vetor=[31,22,53] | "txId=86df203e-b31c-4fb5-b520-480ad3668230"
+2026-12-06T22:46:09.125815200Z | Agência 0 | 2PC_RESOLVIDA_POR_CONSULTA | vetor=[32,22,53] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, decisao=ABORT, coordenador=2"
+2026-12-06T22:46:09.129321100Z | Agência 0 | 2PC_ENVIO | vetor=[33,22,53] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, acao=REPLY, destino=0"
+2026-12-06T22:46:09.133849Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[33,22,54] | "txId=86df203e-b31c-4fb5-b520-480ad3668230"
+2026-12-06T22:46:09.141282400Z | Agência 2 | 2PC_ENVIO | vetor=[33,22,55] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, acao=ABORT, destino=1"
+2026-12-06T22:46:09.204654700Z | Agência 2 | 2PC_ENVIO | vetor=[33,22,57] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, acao=ABORT, destino=1"
+2026-12-06T22:46:11.218273200Z | Agência 2 | 2PC_ENVIO | vetor=[33,22,59] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, acao=ABORT, destino=1"
+2026-12-06T22:46:13.234663900Z | Agência 2 | 2PC_ENVIO | vetor=[33,22,61] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, acao=ABORT, destino=1"
+2026-12-06T22:46:15.274843Z | Agência 2 | 2PC_ENVIO | vetor=[33,30,68] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, acao=ABORT, destino=1"
+2026-12-06T22:46:15.280924700Z | Agência 1 | 2PC_RECEBIDO | vetor=[33,31,68] | "txId=86df203e-b31c-4fb5-b520-480ad3668230"
+2026-12-06T22:46:15.285940700Z | Agência 1 | 2PC_ABORT | vetor=[33,32,68] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, CREDITO"
+2026-12-06T22:46:15.294034100Z | Agência 1 | 2PC_ENVIO | vetor=[33,33,68] | "txId=86df203e-b31c-4fb5-b520-480ad3668230, acao=REPLY, destino=1"
+2026-12-06T22:46:15.298139100Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[33,33,69] | "txId=86df203e-b31c-4fb5-b520-480ad3668230"
+
+TX 23961e12-b82d-4a7d-8218-98f91b56c4cf
+2026-12-06T22:46:21.721320500Z | Agência 2 | 2PC_ENVIO | vetor=[33,35,74] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=PREPARE, destino=0"
+2026-12-06T22:46:21.731509400Z | Agência 0 | 2PC_RECEBIDO | vetor=[36,35,74] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf"
+2026-12-06T22:46:21.741122500Z | Agência 0 | 2PC_PREPARADO | vetor=[37,35,74] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, DEBITO"
+2026-12-06T22:46:21.749048100Z | Agência 0 | 2PC_ENVIO | vetor=[38,35,74] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=REPLY, destino=0"
+2026-12-06T22:46:21.756128500Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[38,35,75] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf"
+2026-12-06T22:46:21.760203100Z | Agência 2 | 2PC_ENVIO | vetor=[38,35,76] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=PREPARE, destino=1"
+2026-12-06T22:46:21.783140300Z | Agência 1 | 2PC_RECEBIDO | vetor=[38,37,76] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf"
+2026-12-06T22:46:22.071191500Z | Agência 1 | 2PC_PREPARADO | vetor=[38,38,76] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, CREDITO"
+2026-12-06T22:46:22.079780200Z | Agência 1 | 2PC_ENVIO | vetor=[38,39,76] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=REPLY, destino=1"
+2026-12-06T22:46:22.090928900Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[38,39,77] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf"
+2026-12-06T22:46:22.098559Z | Agência 2 | 2PC_DECISAO | vetor=[38,39,78] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, decisao=COMMIT"
+2026-12-06T22:46:22.107182Z | Agência 2 | 2PC_ENVIO | vetor=[38,39,79] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=COMMIT, destino=0"
+2026-12-06T22:46:22.118447500Z | Agência 0 | 2PC_RECEBIDO | vetor=[39,39,79] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf"
+2026-12-06T22:46:22.131964400Z | Agência 0 | 2PC_COMMIT | vetor=[41,39,79] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, DEBITO"
+2026-12-06T22:46:22.139539900Z | Agência 0 | 2PC_ENVIO | vetor=[42,39,79] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=REPLY, destino=0"
+2026-12-06T22:46:22.149316900Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[42,39,80] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf"
+2026-12-06T22:46:22.159879200Z | Agência 2 | 2PC_ENVIO | vetor=[42,39,81] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=COMMIT, destino=1"
+2026-12-06T22:46:22.173503600Z | Agência 1 | 2PC_RECEBIDO | vetor=[42,40,81] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf"
+2026-12-06T22:46:23.325207800Z | Agência 2 | 2PC_ENVIO | vetor=[42,39,82] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=COMMIT, destino=1"
+2026-12-06T22:46:25.338316Z | Agência 2 | 2PC_ENVIO | vetor=[42,39,83] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=COMMIT, destino=1"
+2026-12-06T22:46:27.360348900Z | Agência 2 | 2PC_ENVIO | vetor=[42,39,84] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=COMMIT, destino=1"
+2026-12-06T22:46:29.373424100Z | Agência 2 | 2PC_ENVIO | vetor=[42,39,85] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=COMMIT, destino=1"
+2026-12-06T22:46:31.386425400Z | Agência 2 | 2PC_ENVIO | vetor=[42,42,90] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=COMMIT, destino=1"
+2026-12-06T22:46:31.401081800Z | Agência 1 | 2PC_RECEBIDO | vetor=[42,44,90] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf"
+2026-12-06T22:46:31.580193500Z | Agência 1 | 2PC_COMMIT | vetor=[42,46,90] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, CREDITO"
+2026-12-06T22:46:31.589703600Z | Agência 1 | 2PC_ENVIO | vetor=[42,47,90] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf, acao=REPLY, destino=1"
+2026-12-06T22:46:31.595323800Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[42,47,91] | "txId=23961e12-b82d-4a7d-8218-98f91b56c4cf"
+
+TX 76e92a0d-756a-4f8e-a1d8-c3995da479f2
+2026-12-06T22:46:36.395284Z | Agência 2 | 2PC_ENVIO | vetor=[42,47,96] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, acao=PREPARE, destino=0"
+2026-12-06T22:46:36.405832100Z | Agência 0 | 2PC_RECEBIDO | vetor=[50,52,96] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2"
+2026-12-06T22:46:36.410342800Z | Agência 0 | 2PC_PREPARADO | vetor=[51,52,96] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, DEBITO"
+2026-12-06T22:46:36.412341Z | Agência 0 | 2PC_ENVIO | vetor=[52,52,96] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, acao=REPLY, destino=0"
+2026-12-06T22:46:36.421465300Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[52,52,97] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2"
+2026-12-06T22:46:36.425469600Z | Agência 2 | 2PC_ENVIO | vetor=[52,52,98] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, acao=PREPARE, destino=1"
+2026-12-06T22:46:36.433702300Z | Agência 1 | 2PC_RECEBIDO | vetor=[52,54,98] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2"
+2026-12-06T22:46:36.439322500Z | Agência 1 | 2PC_PREPARADO | vetor=[52,55,98] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, CREDITO"
+2026-12-06T22:46:36.442827700Z | Agência 1 | 2PC_ENVIO | vetor=[52,56,98] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, acao=REPLY, destino=1"
+2026-12-06T22:46:36.445908900Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[52,56,99] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2"
+2026-12-06T22:46:36.931481800Z | Agência 1 | 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR | vetor=[52,57,98] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, coordenador=2"
+2026-12-06T22:46:37.254195Z | Agência 0 | 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR | vetor=[58,66,98] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, coordenador=2"
+2026-12-06T22:46:47.018259700Z | Agência 2 | 2PC_DECISAO | vetor=[52,56,100] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, decisao=ABORT"
+2026-12-06T22:46:48.984618Z | Agência 1 | 2PC_ABORT | vetor=[55,68,104] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, CREDITO"
+2026-12-06T22:46:48.989147700Z | Agência 1 | 2PC_RESOLVIDA_POR_CONSULTA | vetor=[55,69,104] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, decisao=ABORT, coordenador=2"
+2026-12-06T22:46:49.290794800Z | Agência 0 | 2PC_ABORT | vetor=[60,66,103] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, DEBITO"
+2026-12-06T22:46:49.294946300Z | Agência 0 | 2PC_RESOLVIDA_POR_CONSULTA | vetor=[61,66,103] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, decisao=ABORT, coordenador=2"
+2026-12-06T22:47:12.256826500Z | Agência 2 | 2PC_ENVIO | vetor=[89,101,133] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, acao=ABORT, destino=0"
+2026-12-06T22:47:12.266252200Z | Agência 0 | 2PC_RECEBIDO | vetor=[100,107,133] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2"
+2026-12-06T22:47:12.269415800Z | Agência 0 | 2PC_ENVIO | vetor=[101,107,133] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, acao=REPLY, destino=0"
+2026-12-06T22:47:12.280952Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[101,107,134] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2"
+2026-12-06T22:47:12.289405800Z | Agência 2 | 2PC_ENVIO | vetor=[101,107,135] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, acao=ABORT, destino=1"
+2026-12-06T22:47:12.296016900Z | Agência 1 | 2PC_RECEBIDO | vetor=[101,112,135] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2"
+2026-12-06T22:47:12.300541700Z | Agência 1 | 2PC_ENVIO | vetor=[101,113,135] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2, acao=REPLY, destino=1"
+2026-12-06T22:47:12.303652400Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[101,113,136] | "txId=76e92a0d-756a-4f8e-a1d8-c3995da479f2"
+
+TX f8302cf4-9842-43a6-b3ae-0d95abc8dc72
+2026-12-06T22:46:54.383666Z | Agência 2 | 2PC_ENVIO | vetor=[52,56,109] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, acao=PREPARE, destino=0"
+2026-12-06T22:46:54.394769900Z | Agência 0 | 2PC_RECEBIDO | vetor=[68,74,109] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72"
+2026-12-06T22:46:54.399781400Z | Agência 0 | 2PC_PREPARADO | vetor=[69,74,109] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, DEBITO"
+2026-12-06T22:46:54.402787500Z | Agência 0 | 2PC_ENVIO | vetor=[70,74,109] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, acao=REPLY, destino=0"
+2026-12-06T22:46:54.412997300Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[70,74,110] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72"
+2026-12-06T22:46:54.416507600Z | Agência 2 | 2PC_ENVIO | vetor=[70,74,111] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, acao=PREPARE, destino=1"
+2026-12-06T22:46:54.423566500Z | Agência 1 | 2PC_RECEBIDO | vetor=[70,76,111] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72"
+2026-12-06T22:46:54.428594300Z | Agência 1 | 2PC_PREPARADO | vetor=[70,77,111] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, CREDITO"
+2026-12-06T22:46:54.431594700Z | Agência 1 | 2PC_ENVIO | vetor=[70,78,111] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, acao=REPLY, destino=1"
+2026-12-06T22:46:54.435668900Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[70,78,112] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72"
+2026-12-06T22:46:54.441673500Z | Agência 2 | 2PC_DECISAO | vetor=[70,78,113] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, decisao=COMMIT"
+2026-12-06T22:46:54.459905300Z | Agência 2 | 2PC_ENVIO | vetor=[70,78,114] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, acao=COMMIT, destino=0"
+2026-12-06T22:46:54.466981100Z | Agência 0 | 2PC_RECEBIDO | vetor=[71,78,114] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72"
+2026-12-06T22:46:54.470982400Z | Agência 0 | 2PC_COMMIT | vetor=[73,78,114] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, DEBITO"
+2026-12-06T22:46:54.473980500Z | Agência 0 | 2PC_ENVIO | vetor=[74,78,114] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, acao=REPLY, destino=0"
+2026-12-06T22:46:54.476994500Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[74,78,115] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72"
+2026-12-06T22:46:55.002852800Z | Agência 1 | 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR | vetor=[77,88,114] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, coordenador=2"
+2026-12-06T22:46:59.175977900Z | Agência 1 | 2PC_COMMIT | vetor=[77,90,114] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, CREDITO"
+2026-12-06T22:46:59.180678Z | Agência 1 | 2PC_RESOLVIDA_POR_CONSULTA | vetor=[77,91,114] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, decisao=COMMIT, coordenador=2"
+2026-12-06T22:47:12.310177Z | Agência 2 | 2PC_ENVIO | vetor=[101,113,137] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, acao=COMMIT, destino=1"
+2026-12-06T22:47:12.316791300Z | Agência 1 | 2PC_RECEBIDO | vetor=[101,114,137] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72"
+2026-12-06T22:47:12.320799400Z | Agência 1 | 2PC_ENVIO | vetor=[101,115,137] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72, acao=REPLY, destino=1"
+2026-12-06T22:47:12.325457900Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[101,115,138] | "txId=f8302cf4-9842-43a6-b3ae-0d95abc8dc72"
+
+TX 0473ba61-78a5-4270-94e8-87b3056a40d4
+2026-12-06T22:47:04.523274200Z | Agência 2 | 2PC_ENVIO | vetor=[74,78,124] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, acao=PREPARE, destino=0"
+2026-12-06T22:47:04.534931800Z | Agência 0 | 2PC_RECEBIDO | vetor=[87,97,124] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4"
+2026-12-06T22:47:04.540083600Z | Agência 0 | 2PC_PREPARADO | vetor=[88,97,124] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, DEBITO"
+2026-12-06T22:47:04.543589600Z | Agência 0 | 2PC_ENVIO | vetor=[89,97,124] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, acao=REPLY, destino=0"
+2026-12-06T22:47:04.552128200Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[89,97,125] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4"
+2026-12-06T22:47:04.555727800Z | Agência 2 | 2PC_ENVIO | vetor=[89,97,126] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, acao=PREPARE, destino=1"
+2026-12-06T22:47:04.562278800Z | Agência 1 | 2PC_RECEBIDO | vetor=[89,99,126] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4"
+2026-12-06T22:47:04.568306200Z | Agência 1 | 2PC_PREPARADO | vetor=[89,100,126] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, CREDITO"
+2026-12-06T22:47:04.570873200Z | Agência 1 | 2PC_ENVIO | vetor=[89,101,126] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, acao=REPLY, destino=1"
+2026-12-06T22:47:04.575874800Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[89,101,127] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4"
+2026-12-06T22:47:04.581800800Z | Agência 2 | 2PC_DECISAO | vetor=[89,101,128] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, decisao=COMMIT"
+2026-12-06T22:47:05.199306600Z | Agência 1 | 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR | vetor=[89,102,126] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, coordenador=2"
+2026-12-06T22:47:05.340697900Z | Agência 0 | 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR | vetor=[90,97,124] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, coordenador=2"
+2026-12-06T22:47:11.235962500Z | Agência 1 | 2PC_COMMIT | vetor=[93,110,132] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, CREDITO"
+2026-12-06T22:47:11.240481800Z | Agência 1 | 2PC_RESOLVIDA_POR_CONSULTA | vetor=[93,111,132] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, decisao=COMMIT, coordenador=2"
+2026-12-06T22:47:11.372545800Z | Agência 0 | 2PC_COMMIT | vetor=[98,107,131] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, DEBITO"
+2026-12-06T22:47:11.376648900Z | Agência 0 | 2PC_RESOLVIDA_POR_CONSULTA | vetor=[99,107,131] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, decisao=COMMIT, coordenador=2"
+2026-12-06T22:47:12.331714Z | Agência 2 | 2PC_ENVIO | vetor=[101,115,139] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, acao=COMMIT, destino=0"
+2026-12-06T22:47:12.337884200Z | Agência 0 | 2PC_RECEBIDO | vetor=[102,115,139] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4"
+2026-12-06T22:47:12.342955100Z | Agência 0 | 2PC_ENVIO | vetor=[103,115,139] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, acao=REPLY, destino=0"
+2026-12-06T22:47:12.346067400Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[103,115,140] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4"
+2026-12-06T22:47:12.352890500Z | Agência 2 | 2PC_ENVIO | vetor=[103,115,141] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, acao=COMMIT, destino=1"
+2026-12-06T22:47:12.360155800Z | Agência 1 | 2PC_RECEBIDO | vetor=[103,116,141] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4"
+2026-12-06T22:47:12.364888500Z | Agência 1 | 2PC_ENVIO | vetor=[103,117,141] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4, acao=REPLY, destino=1"
+2026-12-06T22:47:12.367991700Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[103,117,142] | "txId=0473ba61-78a5-4270-94e8-87b3056a40d4"
+
+TX 3bbe37c7-3df2-442c-83ca-dc427921a43d
+2026-12-06T22:47:14.169032Z | Agência 2 | 2PC_ENVIO | vetor=[103,117,143] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, acao=PREPARE, destino=0"
+2026-12-06T22:47:14.177164800Z | Agência 0 | 2PC_RECEBIDO | vetor=[104,117,143] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d"
+2026-12-06T22:47:14.181163200Z | Agência 0 | 2PC_PREPARADO | vetor=[105,117,143] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, DEBITO"
+2026-12-06T22:47:14.184769500Z | Agência 0 | 2PC_ENVIO | vetor=[106,117,143] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, acao=REPLY, destino=0"
+2026-12-06T22:47:14.188281600Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[106,117,144] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d"
+2026-12-06T22:47:14.193918Z | Agência 2 | 2PC_ENVIO | vetor=[106,117,145] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, acao=PREPARE, destino=1"
+2026-12-06T22:47:14.200932Z | Agência 1 | 2PC_RECEBIDO | vetor=[106,118,145] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d"
+2026-12-06T22:47:14.205941700Z | Agência 1 | 2PC_PREPARADO | vetor=[106,119,145] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, CREDITO"
+2026-12-06T22:47:14.208522800Z | Agência 1 | 2PC_ENVIO | vetor=[106,120,145] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, acao=REPLY, destino=1"
+2026-12-06T22:47:14.212026900Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[106,120,146] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d"
+2026-12-06T22:47:14.217050Z | Agência 2 | 2PC_DECISAO | vetor=[106,120,147] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, decisao=COMMIT"
+2026-12-06T22:47:14.232240900Z | Agência 2 | 2PC_ENVIO | vetor=[106,120,148] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, acao=COMMIT, destino=0"
+2026-12-06T22:47:14.238845Z | Agência 0 | 2PC_RECEBIDO | vetor=[107,120,148] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d"
+2026-12-06T22:47:14.243853700Z | Agência 0 | 2PC_COMMIT | vetor=[109,120,148] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, DEBITO"
+2026-12-06T22:47:14.247369700Z | Agência 0 | 2PC_ENVIO | vetor=[110,120,148] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, acao=REPLY, destino=0"
+2026-12-06T22:47:14.250369800Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[110,120,149] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d"
+2026-12-06T22:47:14.257029200Z | Agência 2 | 2PC_ENVIO | vetor=[110,120,150] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, acao=COMMIT, destino=1"
+2026-12-06T22:47:14.264028300Z | Agência 1 | 2PC_RECEBIDO | vetor=[110,121,150] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d"
+2026-12-06T22:47:14.268707Z | Agência 1 | 2PC_COMMIT | vetor=[110,123,150] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, CREDITO"
+2026-12-06T22:47:14.272217Z | Agência 1 | 2PC_ENVIO | vetor=[110,124,150] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d, acao=REPLY, destino=1"
+2026-12-06T22:47:14.274728Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[110,124,151] | "txId=3bbe37c7-3df2-442c-83ca-dc427921a43d"
+
+TX 70bb3dc6-5f70-4418-9ca2-3f8136d511ad
+2026-12-06T22:47:34.188659200Z | Agência 2 | 2PC_ENVIO | vetor=[110,124,152] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, acao=PREPARE, destino=0"
+2026-12-06T22:47:34.195168800Z | Agência 0 | 2PC_RECEBIDO | vetor=[111,124,152] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad"
+2026-12-06T22:47:34.200240400Z | Agência 0 | 2PC_PREPARADO | vetor=[112,124,152] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, DEBITO"
+2026-12-06T22:47:34.202749700Z | Agência 0 | 2PC_ENVIO | vetor=[113,124,152] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, acao=REPLY, destino=0"
+2026-12-06T22:47:34.205783600Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[113,124,153] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad"
+2026-12-06T22:47:34.209292900Z | Agência 2 | 2PC_ENVIO | vetor=[113,124,154] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, acao=PREPARE, destino=0"
+2026-12-06T22:47:34.215307800Z | Agência 0 | 2PC_RECEBIDO | vetor=[114,124,154] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad"
+2026-12-06T22:47:34.219820800Z | Agência 0 | 2PC_PREPARADO | vetor=[115,124,154] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, CREDITO"
+2026-12-06T22:47:34.221821100Z | Agência 0 | 2PC_ENVIO | vetor=[116,124,154] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, acao=REPLY, destino=0"
+2026-12-06T22:47:34.225329400Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[116,124,155] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad"
+2026-12-06T22:47:34.229845600Z | Agência 2 | 2PC_DECISAO | vetor=[116,124,156] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, decisao=COMMIT"
+2026-12-06T22:47:34.236435200Z | Agência 2 | 2PC_ENVIO | vetor=[116,124,157] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, acao=COMMIT, destino=0"
+2026-12-06T22:47:34.240894700Z | Agência 0 | 2PC_RECEBIDO | vetor=[117,124,157] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad"
+2026-12-06T22:47:34.245908700Z | Agência 0 | 2PC_COMMIT | vetor=[119,124,157] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, DEBITO"
+2026-12-06T22:47:34.248487500Z | Agência 0 | 2PC_ENVIO | vetor=[120,124,157] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, acao=REPLY, destino=0"
+2026-12-06T22:47:34.251487400Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[120,124,158] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad"
+2026-12-06T22:47:34.256511400Z | Agência 2 | 2PC_ENVIO | vetor=[120,124,159] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, acao=COMMIT, destino=0"
+2026-12-06T22:47:34.262095300Z | Agência 0 | 2PC_RECEBIDO | vetor=[121,124,159] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad"
+2026-12-06T22:47:34.266602100Z | Agência 0 | 2PC_COMMIT | vetor=[123,124,159] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, CREDITO"
+2026-12-06T22:47:34.269609800Z | Agência 0 | 2PC_ENVIO | vetor=[124,124,159] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad, acao=REPLY, destino=0"
+2026-12-06T22:47:34.271607500Z | Agência 2 | 2PC_RESPOSTA_RECEBIDA | vetor=[124,124,160] | "txId=70bb3dc6-5f70-4418-9ca2-3f8136d511ad"
+PASS: script reconstruiu transacoes reais sem decisoes contraditorias
+QA integrado 2PC aprovado. Capturas Android/cloud sao verificacoes separadas.
+**********************
+PowerShell transcript end
+End time: 20261206194734
+**********************

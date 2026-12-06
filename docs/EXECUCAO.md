@@ -11,18 +11,18 @@
 Abra três terminais na raiz do projeto.
 
 ```powershell
-$env:AGENCY_ID="0"; $env:SERVER_PORT="8080"; .\mvnw.cmd spring-boot:run
+$env:AGENCY_ID="0"; $env:SERVER_PORT="8581"; .\mvnw.cmd spring-boot:run
 ```
 
 ```powershell
-$env:AGENCY_ID="1"; $env:SERVER_PORT="8081"; .\mvnw.cmd spring-boot:run
+$env:AGENCY_ID="1"; $env:SERVER_PORT="8582"; .\mvnw.cmd spring-boot:run
 ```
 
 ```powershell
-$env:AGENCY_ID="2"; $env:SERVER_PORT="8082"; .\mvnw.cmd spring-boot:run
+$env:AGENCY_ID="2"; $env:SERVER_PORT="8583"; .\mvnw.cmd spring-boot:run
 ```
 
-O frontend estará disponível em qualquer instância, por exemplo `http://localhost:8080`.
+O frontend estará disponível em qualquer instância, por exemplo `http://localhost:8581`.
 
 Como alternativa, gere o JAR uma vez e inicie as três agências automaticamente:
 
@@ -74,7 +74,7 @@ As contas são cadastradas pelo `DataInitializer`, pois ele identifica o `AGENCY
 
 ## Console H2
 
-- URL: `http://localhost:8080/h2-console`
+- URL: `http://localhost:8581/h2-console`
 - JDBC URL da agência 0: `jdbc:h2:file:./data/iceibank-agency-0`
 - Usuário: `sa`
 - Senha: vazia

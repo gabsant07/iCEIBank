@@ -18,6 +18,9 @@ public class InternalAgencySecurityService {
     }
 
     public void validate(String providedKey) {
+        if (properties.getInternalApiKey() == null || properties.getInternalApiKey().isBlank()) {
+            throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE, "Inter-agency credential is not configured");
+        }
         byte[] expected = properties.getInternalApiKey().getBytes(StandardCharsets.UTF_8);
         byte[] provided = providedKey == null ? new byte[0] : providedKey.getBytes(StandardCharsets.UTF_8);
         if (!MessageDigest.isEqual(expected, provided)) {

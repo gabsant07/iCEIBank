@@ -32,9 +32,9 @@ public class BullyController {
     }
 
     @PostMapping("/eleicao")
-    public void election(@RequestHeader(value = "X-Agency-Key", required = false) String key,
+    public void election(@RequestHeader org.springframework.http.HttpHeaders headers,
                          @Valid @RequestBody Election request) {
-        security.validate(key);
+        authenticate(headers);
         validate(request.origemId(), request.vetorEnvio());
         if (request.origemId() >= properties.getAgencyId()) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "Election sender must have a smaller ID");
@@ -43,11 +43,16 @@ public class BullyController {
     }
 
     @PostMapping("/coordenador")
-    public void coordinator(@RequestHeader(value = "X-Agency-Key", required = false) String key,
+    public void coordinator(@RequestHeader org.springframework.http.HttpHeaders headers,
                             @Valid @RequestBody Coordinator request) {
-        security.validate(key);
+        authenticate(headers);
         validate(request.liderId(), request.vetorEnvio());
         bully.receiveCoordinator(request.liderId(), request.vetorEnvio());
+    }
+
+    private void authenticate(org.springframework.http.HttpHeaders headers) {
+        String key = headers.getFirst("x-token-interno");
+        security.validate(key == null ? headers.getFirst("X-Agency-Key") : key);
     }
 
     private void validate(int peer, long[] vector) {

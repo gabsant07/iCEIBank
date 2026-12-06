@@ -27,7 +27,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(authenticationEntryPoint))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/bully/lider").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/bully/lider", "/saude").permitAll()
+                        .requestMatchers("/2pc/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/bully/eleicao", "/bully/coordenador").permitAll()
                         .requestMatchers("/api/auth/**", "/api/transfers/internal/**", "/h2-console/**",
                                 "/", "/index.html", "/app.js", "/styles.css", "/favicon.ico", "/error")

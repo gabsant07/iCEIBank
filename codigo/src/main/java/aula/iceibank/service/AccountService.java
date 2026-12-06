@@ -124,7 +124,7 @@ public class AccountService {
     }
 
     void ensureFunds(Account account, BigDecimal amount) {
-        if (account.getBalance().compareTo(amount) < 0) {
+        if (account.getAvailableBalance().compareTo(amount) < 0) {
             throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Insufficient funds");
         }
     }

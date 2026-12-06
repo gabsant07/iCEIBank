@@ -345,7 +345,9 @@ class _BankPageState extends State<BankPage> {
         );
         if (mounted) {
           setState(() {
-            _notice = result['status'] == 'PUBLISHED'
+            _notice = result['status'] == 'PENDING'
+                ? 'Decisão registrada; há confirmação pendente de uma agência. Não repita a transferência.'
+                : result['status'] == 'PUBLISHED'
                 ? 'Transferência publicada. O crédito será processado pela agência de destino.'
                 : 'Transferência concluída.';
           });

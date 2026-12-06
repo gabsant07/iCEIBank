@@ -7,13 +7,11 @@ O mesmo backend Java roda em três agências, cada uma com seu H2. O RabbitMQ co
 Use JDK 21 ou superior, Node.js compatível com o projeto web, PowerShell, RabbitMQ e Flutter com ferramentas Android. Para o CloudAMQP, copie a **AMQP URL** e configure-a no terminal, mantendo a credencial fora do Git. Para teste local isolado:
 
 ```powershell
-docker run -d --name iceibank-sprint3-local -p 127.0.0.1:5683:5672 -p 127.0.0.1:15683:15672 rabbitmq:4-management
-$env:RABBITMQ_URL = 'amqp://guest:guest@localhost:5683/%2F'
-.\codigo\mvnw.cmd -f codigo/pom.xml package
+docker compose up -d --wait
 .\codigo\scripts\start-complete-project.ps1
 ```
 
-O React responde em `localhost:5173` e as agências em `8080–8082`. Use `stop-agencies.ps1` para parar as agências; para parar o frontend, encerre o Vite. Se preferir um terminal por agência, execute `.\codigo\scripts\run-agency.ps1 -AgencyId 0 -Port 8080` e repita para 1/8081 e 2/8082. Ao mudar portas, configure **as três** variáveis `AGENCY_0_URL`, `AGENCY_1_URL`, `AGENCY_2_URL` antes de iniciar os processos. Use o mesmo `INTERNAL_API_KEY` em todas.
+O React responde em `localhost:5173` e as agências em `8581–8583`. Use `stop-agencies.ps1` para parar as agências; para parar o frontend, encerre o Vite. Se preferir um terminal por agência, execute `.\codigo\scripts\run-agency.ps1 -AgencyId 0 -Port 8581` e repita para 1/8582 e 2/8583. Ao mudar portas, configure **as três** variáveis `AGENCY_0_URL`, `AGENCY_1_URL`, `AGENCY_2_URL` antes de iniciar os processos. Use o mesmo `INTERNAL_API_KEY` em todas.
 
 ```powershell
 Set-Location app_mobile
@@ -23,12 +21,12 @@ flutter pub get
 flutter run -d <ID_DO_DISPOSITIVO>
 ```
 
-O emulador Android acessa o host via `10.0.2.2`. O app assume as portas 8080–8082. Para outra configuração, passe `--dart-define=AGENCY_0_URL=http://10.0.2.2:18080` e os equivalentes para as outras duas agências. Em um aparelho físico, use o IP alcançável do computador ou `adb reverse` com URLs de loopback. HTTP local é configuração de debug; use HTTPS para uma implantação fora do laboratório.
+O emulador Android acessa o host via `10.0.2.2`. O app assume as portas 8581–8583. Para outra configuração, passe `--dart-define=AGENCY_0_URL=http://10.0.2.2:18080` e os equivalentes para as outras duas agências. Em um aparelho físico, use o IP alcançável do computador ou `adb reverse` com URLs de loopback. HTTP local é configuração de debug; use HTTPS para uma implantação fora do laboratório.
 
 ## Testes de aceitação
 
-1. **Eleição:** execute `Get-Date` e consulte `Invoke-RestMethod http://localhost:8080/bully/lider` nas três portas. Deve convergir para 2.
-2. **Queda e retorno:** derrube a agência 2. Após o heartbeat, consulte 8080 e 8081: líder 1. Reinicie a 2 e observe a convergência novamente para 2. O app atualiza a liderança automaticamente, inclusive quando precisa consultar outra agência.
+1. **Eleição:** execute `Get-Date` e consulte `Invoke-RestMethod http://localhost:8581/bully/lider` nas três portas. Deve convergir para 2.
+2. **Queda e retorno:** derrube a agência 2. Após o heartbeat, consulte 8581 e 8582: líder 1. Reinicie a 2 e observe a convergência novamente para 2. O app atualiza a liderança automaticamente, inclusive quando precisa consultar outra agência.
 3. **Histórico:** execute `node codigo/scripts/historico-lideranca.js`. Opcionalmente, passe o diretório dos logs JSONL. O script mostra declarações e detecções por agências, com horário de parede; declarações transitórias não implicam que todos os nós concordaram.
 4. **Online:** entre na agência 0 (ambiente de teste: `admin` / `admin123`). Consulte a conta 3, faça depósito e saque e transfira para 6 (local) ou 4 (remota). Na transferência remota, `PUBLISHED` indica publicação e o crédito é confirmado separadamente na agência 1.
 5. **Offline:** consulte a conta 3, desligue a conexão do aparelho e registre um depósito. Confira o saldo provisório e a pendência. Reinicie o app antes de reconectar e confira a persistência. Reconecte e espere a sincronização sem intervenção.
@@ -37,7 +35,6 @@ O emulador Android acessa o host via `10.0.2.2`. O app assume as portas 8080–8
 O comando abaixo executa QA de backend em portas e bancos separados, mas publica mensagens de teste. Use um **broker ou vhost dedicado**:
 
 ```powershell
-.\codigo\mvnw.cmd -f codigo/pom.xml test
 node --test codigo/scripts/vector-order.test.mjs
 npm --prefix codigo/frontend ci
 npm --prefix codigo/frontend run build

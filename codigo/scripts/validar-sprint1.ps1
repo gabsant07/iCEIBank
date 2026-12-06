@@ -37,16 +37,16 @@ function Wait-Agency($port) {
     throw "Agency on port $port did not start"
 }
 
-8080..8082 | ForEach-Object { Wait-Agency $_ }
-$login0 = Login 8080
-$login1 = Login 8081
-$login2 = Login 8082
+8581..8583 | ForEach-Object { Wait-Agency $_ }
+$login0 = Login 8581
+$login1 = Login 8582
+$login2 = Login 8583
 $headers0 = Headers $login0.token
 $headers1 = Headers $login1.token
 $headers2 = Headers $login2.token
 
 try {
-    Invoke-RestMethod -Uri "http://localhost:8080/api/accounts" | Out-Null
+    Invoke-RestMethod -Uri "http://localhost:8581/api/accounts" | Out-Null
     throw "Route accepted a request without JWT"
 } catch {
     $status = [int]$_.Exception.Response.StatusCode
@@ -55,29 +55,29 @@ try {
 }
 
 $accounts = @{
-    agency0 = Invoke-RestMethod -Uri "http://localhost:8080/api/accounts" -Headers $headers0
-    agency1 = Invoke-RestMethod -Uri "http://localhost:8081/api/accounts" -Headers $headers1
-    agency2 = Invoke-RestMethod -Uri "http://localhost:8082/api/accounts" -Headers $headers2
+    agency0 = Invoke-RestMethod -Uri "http://localhost:8581/api/accounts" -Headers $headers0
+    agency1 = Invoke-RestMethod -Uri "http://localhost:8582/api/accounts" -Headers $headers1
+    agency2 = Invoke-RestMethod -Uri "http://localhost:8583/api/accounts" -Headers $headers2
 }
 Save-Evidence "02-tres-agencias.txt" "Three agencies and their account partitions" $accounts
 
-$deposit = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/accounts/3/deposits" `
+$deposit = Invoke-RestMethod -Method Post -Uri "http://localhost:8581/api/accounts/3/deposits" `
     -Headers $headers0 -ContentType "application/json" -Body '{"amount":10}'
-$withdrawal = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/accounts/3/withdrawals" `
+$withdrawal = Invoke-RestMethod -Method Post -Uri "http://localhost:8581/api/accounts/3/withdrawals" `
     -Headers $headers0 -ContentType "application/json" -Body '{"amount":5}'
 Save-Evidence "03-deposito-saque.txt" "Authenticated deposit and withdrawal" @{
     deposit = $deposit; withdrawal = $withdrawal
 }
 
-$local = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/transfers" `
+$local = Invoke-RestMethod -Method Post -Uri "http://localhost:8581/api/transfers" `
     -Headers $headers0 -ContentType "application/json" `
     -Body '{"sourceAccount":3,"destinationAccount":6,"amount":2}'
 Save-Evidence "04-transferencia-local.txt" "Local transfer within agency 0" $local
 
-$remote = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/transfers" `
+$remote = Invoke-RestMethod -Method Post -Uri "http://localhost:8581/api/transfers" `
     -Headers $headers0 -ContentType "application/json" `
     -Body '{"sourceAccount":3,"destinationAccount":4,"amount":3}'
-$destination = Invoke-RestMethod -Uri "http://localhost:8081/api/accounts/4" -Headers $headers1
+$destination = Invoke-RestMethod -Uri "http://localhost:8582/api/accounts/4" -Headers $headers1
 Save-Evidence "05-transferencia-remota.txt" "Remote transfer from agency 0 to agency 1" @{
     transfer = $remote; destination = $destination
 }
@@ -89,21 +89,21 @@ if (Test-Path $agency2PidFile) {
     Remove-Item $agency2PidFile -Force
     Start-Sleep -Seconds 2
     try {
-        Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/transfers" `
+        Invoke-RestMethod -Method Post -Uri "http://localhost:8581/api/transfers" `
             -Headers $headers0 -ContentType "application/json" `
             -Body '{"sourceAccount":3,"destinationAccount":5,"amount":1}' | Out-Null
         throw "Known failure was not reproduced"
     } catch {
         $status = [int]$_.Exception.Response.StatusCode
         if ($status -ne 502) { throw }
-        $history = Invoke-RestMethod -Uri "http://localhost:8080/api/accounts/3/history" -Headers $headers0
+        $history = Invoke-RestMethod -Uri "http://localhost:8581/api/accounts/3/history" -Headers $headers0
         Save-Evidence "06-falha-conhecida.txt" "Known failure: debit retained when agency 2 is down" @{
             status = $status; latestSourceHistory = $history[0]
         }
     } finally {
-        $process = Start-Process powershell -PassThru -ArgumentList "-NoExit", "-File", (Join-Path $PSScriptRoot "run-agency.ps1"), "-AgencyId", 2, "-Port", 8082
+        $process = Start-Process powershell -PassThru -ArgumentList "-NoExit", "-File", (Join-Path $PSScriptRoot "run-agency.ps1"), "-AgencyId", 2, "-Port", 8583
         Set-Content -Path $agency2PidFile -Value $process.Id
-        Wait-Agency 8082
+        Wait-Agency 8583
     }
 } else {
     Save-Evidence "06-falha-conhecida.txt" "Known failure not executed" @{
@@ -111,7 +111,7 @@ if (Test-Path $agency2PidFile) {
     }
 }
 
-$timeline = Invoke-RestMethod -Uri "http://localhost:8080/api/timeline" -Headers $headers0
+$timeline = Invoke-RestMethod -Uri "http://localhost:8581/api/timeline" -Headers $headers0
 Save-Evidence "07-lamport-timeline.txt" "Unified Lamport timeline" $timeline
 
 node (Join-Path $PSScriptRoot "mesclar-logs.js") (Join-Path $project "data") |

@@ -3,6 +3,9 @@ package aula.iceibank.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import aula.iceibank.service.BullyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,6 +20,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 class AccountControllerTest {
+    @MockitoBean BullyService bully;
+    @BeforeEach void leaderIsLocal() {
+        org.mockito.Mockito.when(bully.status()).thenReturn(new BullyService.Status(0, 0));
+    }
 
     @Autowired
     private MockMvc mockMvc;
@@ -61,7 +68,7 @@ class AccountControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"sourceAccount\":60,\"destinationAccount\":63,\"amount\":75}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.type").value("LOCAL_TRANSFER"))
+                .andExpect(jsonPath("$.resultado").value("COMMIT"))
                 .andExpect(jsonPath("$.status").value("COMPLETED"));
 
         mockMvc.perform(get("/api/accounts/60")

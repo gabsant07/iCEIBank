@@ -1,0 +1,6 @@
+target
+.mvn
+frontend
+data
+.runtime
+*.log

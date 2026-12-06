@@ -236,3 +236,62 @@ O QA com três processos registrou eleições iniciais e nenhuma troca antes de 
 O app guarda o histórico de líderes que observou, separado do painel que mostra apenas a líder atual. O script de backend é a fonte para investigar trocas que ocorreram entre duas consultas do app.
 
 Codex/OpenAI auxiliou na análise, na implementação, nos testes, na revisão e na documentação. As validações realizadas e as pendências estão registradas em SPRINT3_PROGRESS.md.
+
+## Sprint 4 — 5.10: Persistência e proteção interna
+
+1. Um arquivo temporário seguido de rename evita publicar JSON parcial. Nesta implementação, H2 já existia: usamos commit local com journal e `WRITE_DELAY=0` nos containers. Saldo, reserva, participação e decisão são transacionais; os logs JSONL servem à observação, não à recuperação financeira.
+2. Remover os volumes apaga contas e promessas. Um participante que esqueça PREPARED pode liberar fundos que prometeu ou rejeitar um COMMIT válido. Por isso o volume de cada agência persiste entre reinícios e não deve ser removido durante recuperação.
+3. Reiniciar um vetor em zero pode fazer eventos posteriores à queda parecerem anteriores aos antigos. O projeto já persistia o vetor; preservamos essa garantia e o rollback restaura o estado lógico em memória. Backups devem incluir o banco e manter coerência com os logs.
+4. Quem possui a chave compartilhada representa qualquer agência. Isso não distingue membros nem protege contra vazamento ou comprometimento de um deles. TLS mútuo, identidade por serviço, rede privada e rotação de segredos seriam melhorias. `GET /bully/lider` continua público para o Flutter; os POSTs e `/2pc/**` exigem segredo.
+
+## Sprint 4 — 6.6: Participante
+
+1. SIM é uma promessa durável. Se a resposta saísse antes do commit local e o processo caísse, a coordenadora poderia decidir COMMIT sobre uma reserva inexistente. O teste `participante-apos-votar` interrompe a JVM depois do commit e antes da resposta.
+2. Idempotência significa que repetir prepare/decide para o mesmo txId e tipo não reserva nem movimenta novamente. A chave inclui DEBITO/CREDITO para duas contas na mesma agência. Reutilizar a chave com outra conta, valor ou coordenador é rejeitado. Duplicatas surgem quando a rede perde confirmações.
+3. Depois de SIM, timeout não autoriza aborto: a decisão COMMIT pode já estar gravada ou aplicada no outro participante. A agência consulta a coordenadora original; se ela não responde, permanece PREPARED.
+4. Reservar reduz o saldo disponível sem debitar o saldo confirmado. Isso impede que duas transferências gastem os mesmos fundos. Saques e sincronizações offline também respeitam o disponível. No teste de bloqueio, sacar o saldo total foi recusado enquanto havia reserva.
+
+## Sprint 4 — 7.4: Coordenadora
+
+1. A decisão precisa sobreviver antes de chegar a qualquer participante. Se enviasse COMMIT primeiro e caísse sem registro, poderia voltar e presumir ABORT, contradizendo um débito já aplicado.
+2. Uma coordenação PENDING recuperada vira ABORT antes de aceitar tráfego. Sem decisão gravada, nenhum COMMIT deveria ter sido enviado. Presumir COMMIT seria incorreto: pode ter havido voto negativo ou timeout. A consulta de txId desconhecido deixa um tombstone de aborto, impedindo prepare atrasado.
+3. Uma agência pode coordenar e participar: a coordenação e cada participação têm registros distintos. O serviço chama localmente o participante quando apropriado. O teste de transferência entre contas 3 e 6 valida dois tipos de participação na mesma agência.
+4. Na Sprint 2 havia débito seguido de publicação: a falha entre ambos podia perder dinheiro. Agora todos prometem antes da decisão; a recuperação entrega a decisão persistida. O custo é mais rede, disco, latência e bloqueio quando a coordenadora não está disponível. Leituras independentes durante a aplicação das duas partes ainda podem observar estado transitório.
+
+## Sprint 4 — 8.7: Falhas e resultados observados
+
+Os testes usam três JVMs reais com H2 em disco, interrupção abrupta e reinício, além de RabbitMQ e LocalStack em containers isolados. Os caminhos e resultados finais estão no índice de evidências; os scripts não simulam sucesso da rede.
+
+| Cenário | Ação e expectativa | Observação |
+|---|---|---|
+| Participante ausente na votação | Parar destino antes de transferir; esperar ABORT | ABORT, sem alteração final da soma |
+| Participante após voto durável | Cair antes da resposta; esperar timeout e resolução ABORT | Reinício resolve a participação; nenhuma reserva restante |
+| Coordenadora antes da decisão | Cair depois de preparar; recuperar como ABORT | Reservas liberadas após retorno da coordenadora original |
+| Coordenadora após decisão | Cair depois de COMMIT durável; reentregar | Transferência termina mesmo com resposta perdida ao cliente |
+| Bloqueio | Manter coordenadora parada e eleger outra | PREPARED persiste por mais de seis segundos; saque recusado; retorno original desbloqueia |
+
+Também foram exercitados queda do participante antes de aplicar e queda da coordenadora após o primeiro débito COMMIT. A soma foi comparada após estabilização e o reenvio não duplicou efeitos. A soma pode aparecer transitória entre commits locais de agências diferentes; o teste não afirma isolamento de leitura distribuída.
+
+1. ABORT por timeout é decisão válida da coordenadora; o SIM apenas promete obedecer. O participante aprende o ABORT por consulta ou reentrega e libera a reserva.
+2. O bloqueio reduz liveness/disponibilidade. Preserva safety: a agência não inventa uma decisão que pode contradizer a outra ponta.
+3. Um erro de resposta com transferência concluída depois é indesejável para a experiência, mas possível em rede. A interface avisa que o resultado pode estar em recuperação; o comprovante por txId ajuda quando o cliente conhece o identificador. Ainda falta idempotência do pedido/identificador conhecido antes do envio para resolver completamente o caso de resposta totalmente perdida.
+4. A coordenadora antiga recupera seu próprio journal mesmo quando não é mais líder. Os participantes consultam o ID original gravado; a nova líder cuida de novos pedidos e não assume decisões antigas. Se o disco original for perdido definitivamente, o protocolo didático não consegue reconstruir a decisão sozinho.
+
+## Sprint 4 — 9.3: Observabilidade
+
+1. O journal cresce. Uma política real arquivaria transações terminadas e confirmadas, mantendo decisões/tombstones enquanto mensagens antigas ainda puderem chegar. Apagar um COMMIT cedo e responder ABORT por desconhecimento pode violar o protocolo. A limpeza precisa de confirmação e uma janela/garantia explícita de retenção, não apenas idade.
+2. Relógios físicos desalinhados podem mostrar a decisão antes do prepare. Os vetores enviados e recebidos revelam a relação causal entre esses eventos. O script consulta o estado persistido ao vivo; a reconstrução dos JSONL ordena por horário apenas para apresentação e mantém os vetores visíveis.
+
+## Sprint 4 — 10.7: Nuvem
+
+1. A Lambda usa txId e hash do conteúdo canônico. Consulta o registro anterior, grava S3 condicionalmente e DynamoDB com `attribute_not_exists(txId)`. Duplicata idêntica não sobrescreve; decisão conflitante falha. Isso cobre repetição após gravação S3 mas antes do índice e confirmação SQS perdida. Os testes automatizados exercitam repetição e conflito; o QA emulado exercita as duas Lambdas reais.
+2. `batchItemFailures` retorna somente os messageIds que falharam. Lançar erro para o lote inteiro repetiria mensagens já concluídas, aumentando trabalho e duplicatas. A fila possui DLQ após tentativas repetidas.
+3. Foi implementada **outbox durável**, a funcionalidade extra desta sprint. Decisão e evento são gravados no mesmo commit H2. O scheduler publica fora da transação financeira e persiste tentativas/backoff. Uma queda entre decidir e publicar ou SNS indisponível deixa o evento pendente para retomada, sem impedir a transferência. Duplicatas continuam possíveis e são tratadas pelo consumidor. Habilite a nuvem antes da operação; operações feitas com `CLOUD_ENABLED=false` não geram eventos retroativamente.
+4. Containers mantêm o processo, timers e o banco montado em volume; são adequados ao coordenador. Lambda simplifica consumo de eventos e escala conforme demanda, com cold start e execução limitada. Coordenar 2PC numa função adicionaria dificuldade para manter promessas, recuperação periódica e espera por participantes. O estado precisaria morar em armazenamento externo.
+5. A AWS real valida IAM, quotas, rede, latência e cobrança de forma diferente. O teste local não prova permissões reais nem disponibilidade de serviços no plano LocalStack atual. O ambiente validado foi LocalStack community 4.12; a imagem atual requer o token da conta do usuário e sua validação permanece separada.
+
+## Sprint 4 — Funcionalidade adicional e transparência
+
+A funcionalidade adicional é a outbox descrita acima, que evita perder a emissão do comprovante após decisão bancária. A DLQ complementa a nuvem, mas não é apresentada como extra nova, pois já havia sido usada na Sprint 2. Um commit exclusivo da funcionalidade pode ser preparado após autorização; nenhum commit foi criado nesta execução.
+
+Codex/OpenAI auxiliou na análise do roteiro, implementação, revisão, testes e documentação. O código precisa ser compreendido e apresentado pelo estudante. Resultados executados e pendências de prints/ambiente atual estão em `SPRINT4_PROGRESS.md` e `evidencias/sprint4/README.md`.

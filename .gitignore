@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+serverless/build/
+codigo/target/
+codigo/.runtime/
+codigo/data/*.mv.db
+codigo/data/*.trace.db
+codigo/data/*.lock.db
+codigo/data/eventos-*.jsonl
+**/node_modules/
+localstack/data/
+*.tmp
+cloud/dist/

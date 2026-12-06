@@ -13,9 +13,9 @@ Acesse `http://localhost:5173`.
 
 Antes de abrir o frontend, inicie as três agências do backend. As URLs padrão são:
 
-- Agência 0 - Vila Mariana: `http://localhost:8080`
-- Agência 1 - Paulista: `http://localhost:8081`
-- Agência 2 - Perdizes: `http://localhost:8082`
+- Agência 0 - Vila Mariana: `http://localhost:8581`
+- Agência 1 - Paulista: `http://localhost:8582`
+- Agência 2 - Perdizes: `http://localhost:8583`
 
 Login inicial: `admin` / `admin123`.
 

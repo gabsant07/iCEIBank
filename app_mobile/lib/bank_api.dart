@@ -33,19 +33,19 @@ class BankApi {
     Uri.parse(
       const String.fromEnvironment(
         'AGENCY_0_URL',
-        defaultValue: 'http://10.0.2.2:8080',
+        defaultValue: 'http://10.0.2.2:8581',
       ),
     ),
     Uri.parse(
       const String.fromEnvironment(
         'AGENCY_1_URL',
-        defaultValue: 'http://10.0.2.2:8081',
+        defaultValue: 'http://10.0.2.2:8582',
       ),
     ),
     Uri.parse(
       const String.fromEnvironment(
         'AGENCY_2_URL',
-        defaultValue: 'http://10.0.2.2:8082',
+        defaultValue: 'http://10.0.2.2:8583',
       ),
     ),
   ]);
@@ -156,7 +156,7 @@ class BankApi {
                       headers: {...headers, 'Content-Type': 'application/json'},
                       body: jsonEncode(body),
                     ))
-              .timeout(timeout);
+              .timeout(path == '/api/transfers' ? const Duration(seconds: 20) : timeout);
     } on TimeoutException {
       throw const BankFailure(0, 'A agência não respondeu a tempo.');
     } on http.ClientException {

@@ -1,0 +1,13 @@
+✔ Java long and decimal strings retain exact values (0.9727ms)
+✔ SNS envelope to S3 and metadata, retry after metadata outage, duplicate is harmless (0.6311ms)
+✔ partial batch reports only bad record and supports ABORT (0.1551ms)
+✔ receipt API returns real 404 while pending, JSON when present and 503 on storage failure (0.1971ms)
+✔ reconstrói transações e sinaliza registros truncados sem fabricar decisão (10.0071ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.1657

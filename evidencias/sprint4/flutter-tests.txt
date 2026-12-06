@@ -1,0 +1,9 @@
+00:00 +0: loading C:/trabalho/ICEIBank/ICEIBank-Completo/iceibank-project/app_mobile/test/bank_api_test.dart
+00:00 +0: C:/trabalho/ICEIBank/ICEIBank-Completo/iceibank-project/app_mobile/test/bank_api_test.dart: liderança tenta outro nó sem enviar JWT
+00:00 +1: C:/trabalho/ICEIBank/ICEIBank-Completo/iceibank-project/app_mobile/test/bank_api_test.dart: transferência usa o dono da origem e preserva status assíncrono
+00:00 +2: C:/trabalho/ICEIBank/ICEIBank-Completo/iceibank-project/app_mobile/test/bank_api_test.dart: valor exige centavos exatos e positivos
+00:00 +3: C:/trabalho/ICEIBank/ICEIBank-Completo/iceibank-project/app_mobile/test/leadership_history_test.dart: history records changes, not repeated polling or other scopes
+00:00 +4: C:/trabalho/ICEIBank/ICEIBank-Completo/iceibank-project/app_mobile/test/offline_banking_test.dart: grava em SQLite, restaura após reabrir e sincroniza automaticamente com o mesmo UUID
+00:00 +5: C:/trabalho/ICEIBank/ICEIBank-Completo/iceibank-project/app_mobile/test/offline_banking_test.dart: 409 conserva fila e saldo real; revisão explícita atualiza o vetor de uma operação
+00:00 +6: C:/trabalho/ICEIBank/ICEIBank-Completo/iceibank-project/app_mobile/test/widget_test.dart: faz login e atualiza a líder periodicamente
+00:01 +7: All tests passed!

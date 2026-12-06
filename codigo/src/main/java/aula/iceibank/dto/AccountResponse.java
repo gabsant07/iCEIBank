@@ -11,7 +11,9 @@ public record AccountResponse(
         BigDecimal balance,
         Integer agencyId,
         Instant createdAt,
-        long[] vetorAtual
+        long[] vetorAtual,
+        BigDecimal reserved,
+        BigDecimal availableBalance
 ) {
     public static AccountResponse from(Account account) {
         return from(account, null);
@@ -19,6 +21,7 @@ public record AccountResponse(
 
     public static AccountResponse from(Account account, long[] vector) {
         return new AccountResponse(account.getAccountNumber(), account.getHolderName(), account.getBalance(),
-                account.getAgencyId(), account.getCreatedAt(), vector == null ? null : vector.clone());
+                account.getAgencyId(), account.getCreatedAt(), vector == null ? null : vector.clone(),
+                account.getReserved(), account.getAvailableBalance());
     }
 }

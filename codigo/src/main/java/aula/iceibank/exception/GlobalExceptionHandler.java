@@ -16,7 +16,6 @@ import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
     @ExceptionHandler(SyncConflictException.class)
     ResponseEntity<SyncConflictResponse> handleSyncConflict(SyncConflictException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.response());

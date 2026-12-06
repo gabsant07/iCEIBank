@@ -1,0 +1,11 @@
+{
+  "name": "iceibank-receipts",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.mjs", "package": "node package.mjs" },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.922.0",
+    "@aws-sdk/client-s3": "^3.922.0"
+  },
+  "devDependencies": { "esbuild": "^0.27.0", "fflate": "^0.8.2" }
+}

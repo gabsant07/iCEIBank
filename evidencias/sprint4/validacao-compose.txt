@@ -1,0 +1,42 @@
+**********************
+PowerShell transcript start
+Start time: 20261206194642
+**********************
+
+domingo, 6 de dezembro de 2026 19:46:42
+
+{"agencia":0,"status":"UP"}
+{"idAgencia":0,"liderAtual":2}
+{"agencia":1,"status":"UP"}
+{"idAgencia":1,"liderAtual":2}
+{"agencia":2,"status":"UP"}
+{"idAgencia":2,"liderAtual":2}
+PASS: rota interna sem token = 401
+PASS: conta 3 preservada apos restart; saldo antes=1500, depois=1500
+{
+  "id": "39f55ac4-00ea-4495-8548-a27f7ed2d07f",
+  "txId": "39f55ac4-00ea-4495-8548-a27f7ed2d07f",
+  "type": "REMOTE_TRANSFER_SENT",
+  "sourceAccount": 3,
+  "destinationAccount": 4,
+  "amount": 1.0,
+  "status": "COMPLETED",
+  "resultado": "COMMIT",
+  "decisao": "COMMIT",
+  "agencyId": 2,
+  "timestampVetorial": [
+    28,
+    33,
+    47
+  ],
+  "lamportTimestamp": 108,
+  "createdAt": "2026-12-06T22:47:14.400807Z",
+  "message": "2PC COMMIT"
+}
+ABORT HTTP 422: {"id":"d97a69c1-3ca0-4380-9e89-349715370b61","txId":"d97a69c1-3ca0-4380-9e89-349715370b61","type":"LOCAL_TRANSFER","sourceAccount":3,"destinationAccount":999999,"amount":1.0,"status":"ABORTED","resultado":"ABORT","decisao":"ABORT","agencyId":2,"timestampVetorial":[39,33,56],"lamportTimestamp":128,"createdAt":"2026-12-06T22:47:17.021976Z","message":"Agência 0: Conta não encontrada","motivos":["Agência 0: Conta não encontrada"]}
+
+PASS: COMPOSE, volume, token interno, COMMIT, ABORT e script ao vivo
+**********************
+PowerShell transcript end
+End time: 20261206194717
+**********************

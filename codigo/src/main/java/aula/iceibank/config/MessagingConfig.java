@@ -16,8 +16,7 @@ public class MessagingConfig {
     ConnectionFactory rabbitConnectionFactory(Environment environment) {
         String url = environment.getProperty("RABBITMQ_URL");
         if (url == null || url.isBlank()) {
-            if (!environment.getProperty("bank.messaging-enabled", Boolean.class, true)) url = "amqp://localhost";
-            else throw new IllegalStateException("Defina RABBITMQ_URL antes de iniciar a agência");
+            url = environment.getRequiredProperty("bank.rabbitmq.local-url");
         }
         CachingConnectionFactory factory = new CachingConnectionFactory();
         factory.setUri(url);

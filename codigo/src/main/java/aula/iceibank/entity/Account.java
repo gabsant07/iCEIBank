@@ -16,6 +16,7 @@ public class Account {
     private Long accountNumber;
     private String holderName;
     private BigDecimal balance;
+    private BigDecimal reserved;
     private Integer agencyId;
     private Instant createdAt;
 
@@ -43,6 +44,14 @@ public class Account {
 
     public BigDecimal getBalance() {
         return balance;
+    }
+
+    public BigDecimal getReserved() { return reserved == null ? BigDecimal.ZERO : reserved; }
+    public BigDecimal getAvailableBalance() { return balance.subtract(getReserved()); }
+    public void reserve(BigDecimal amount) { reserved = getReserved().add(amount); }
+    public void release(BigDecimal amount) {
+        if (getReserved().compareTo(amount) < 0) throw new IllegalStateException("Reservation underflow");
+        reserved = getReserved().subtract(amount);
     }
 
     public Integer getAgencyId() {

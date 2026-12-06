@@ -1,0 +1,119 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: iceibank-rabbitmq
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: iceibank
+      RABBITMQ_DEFAULT_PASS: iceibank-local
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+
+
+  agencia-0:
+    build: ./codigo
+    image: iceibank-agencia:sprint4
+    environment: &agency-environment
+      AGENCY_ID: "0"
+      SERVER_PORT: "8581"
+      AGENCY_0_URL: http://agencia-0:8581
+      AGENCY_1_URL: http://agencia-1:8582
+      AGENCY_2_URL: http://agencia-2:8583
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Defina INTERNAL_API_KEY no .env}
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no .env}
+      RABBITMQ_URL: amqp://iceibank:iceibank-local@rabbitmq:5672/%2F
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/dados/bank;WRITE_DELAY=0
+      EVENT_DIRECTORY: /dados
+      FALHA_2PC: ${FALHA_2PC_0:-}
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      SNS_TOPIC_ARN: ${SNS_TOPIC_ARN:-}
+      CLOUD_ENABLED: ${CLOUD_ENABLED:-false}
+    ports:
+      - "127.0.0.1:8581:8581"
+    volumes:
+      - dados-0:/dados
+    restart: on-failure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck: &agency-health
+      test: ["CMD-SHELL", "curl --fail --silent http://localhost:$${SERVER_PORT}/saude"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+  agencia-1:
+    build: ./codigo
+    image: iceibank-agencia:sprint4
+    environment:
+      <<: *agency-environment
+      AGENCY_ID: "1"
+      SERVER_PORT: "8582"
+      FALHA_2PC: ${FALHA_2PC_1:-}
+    ports:
+      - "127.0.0.1:8582:8582"
+    volumes:
+      - dados-1:/dados
+    restart: on-failure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck: *agency-health
+  agencia-2:
+    build: ./codigo
+    image: iceibank-agencia:sprint4
+    environment:
+      <<: *agency-environment
+      AGENCY_ID: "2"
+      SERVER_PORT: "8583"
+      FALHA_2PC: ${FALHA_2PC_2:-}
+    ports:
+      - "127.0.0.1:8583:8583"
+    volumes:
+      - dados-2:/dados
+    restart: on-failure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck: *agency-health
+  localstack:
+    image: ${LOCALSTACK_IMAGE:-localstack/localstack:latest}
+    profiles: ["nuvem"]
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:-}
+      SERVICES: sns,sqs,lambda,s3,dynamodb,apigateway,iam,logs
+      LAMBDA_DOCKER_NETWORK: iceibank-sprint4
+      ICEIBANK_LAMBDA_ENDPOINT: http://localstack:4566
+      AWS_DEFAULT_REGION: us-east-1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./localstack:/scripts:ro
+      - ./localstack/init.sh:/etc/localstack/init/ready.d/init.sh:ro
+      - ./serverless/build:/serverless:ro
+    networks:
+      default:
+        aliases:
+          - localhost.localstack.cloud
+
+volumes:
+  dados-0:
+  dados-1:
+  dados-2:
+  rabbitmq-data:
+
+
+networks:
+  default:
+    name: iceibank-sprint4
